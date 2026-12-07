@@ -1,0 +1,132 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Achievements, certifications and training
+#
+# type        competition | award | hackathon | certification | training | course
+# date        "YYYY" or "YYYY-MM"
+# rank        Optional short placement, e.g. "1st", "3rd", "Top 50"
+# result      Optional measured result, e.g. "89.7% accuracy"
+# validUntil  Optional expiry for certifications and courses ("YYYY" or "YYYY-MM")
+#
+# Competitions, hackathons and awards appear in the ranked list.
+# Certifications appear beside it; training and courses are grouped below.
+# ─────────────────────────────────────────────────────────────────────────────
+
+achievements:
+  - id: datathon-2026-next-article
+    type: competition
+    rank: "1st"
+    title: "Datathon 2026, Task 2: Next Article Prediction"
+    issuer: "Kaggle competition"
+    date: "2026"
+    result: "89.7% accuracy"
+
+  - id: datathon-2026-traffic-speed
+    type: competition
+    rank: "3rd"
+    title: "Datathon 2026, Task 1: Traffic Speed Forecasting"
+    issuer: "Kaggle competition"
+    date: "2026"
+    result: "35.13 MSE"
+
+  - id: joints-inspire-2026
+    type: competition
+    rank: "6th"
+    title: "Data Science, JOINTS x INSPIRE 2026"
+    issuer: "JOINTS x INSPIRE"
+    date: "2026"
+
+  - id: datathon-2026-top-50
+    type: competition
+    rank: "Top 50"
+    title: "Datathon 2026"
+    date: "2026"
+    journey: false
+
+  - id: google-cloud-arcade-champion
+    type: award
+    rank: "Champion"
+    title: "Champion Tier, Google Cloud Arcade"
+    issuer: "Google Cloud"
+    description: "Completed hands-on challenges across Google Cloud quests and labs."
+
+  - id: aws-certified-cloud-practitioner
+    type: certification
+    title: "AWS Certified Cloud Practitioner"
+    issuer: "Amazon Web Services"
+    date: "2025"
+    validUntil: "2028"
+
+  - id: aws-restart
+    type: training
+    title: "AWS re/Start"
+    issuer: "Amazon Web Services"
+    date: "2025-07"
+    endDate: "2025-10"
+    description: >-
+      Cloud computing and IT fundamentals, with hands-on work on EC2, S3, IAM,
+      VPC, Lambda, RDS and CloudFormation.
+
+  - id: dicoding-course-experience-tester
+    type: training
+    title: "Course Experience Tester"
+    issuer: "Dicoding"
+    date: "2026-02"
+
+  - id: dicoding-ml-beginners
+    type: course
+    title: "Learn Machine Learning for Beginners"
+    issuer: "Dicoding"
+    date: "2025-01"
+    validUntil: "2028-01"
+    journey: true
+
+  - id: dicoding-python
+    type: course
+    title: "Getting Started with Python Programming"
+    issuer: "Dicoding"
+    date: "2024-12"
+    validUntil: "2027-12"
+
+  - id: dicoding-ai-basics
+    type: course
+    title: "Learn AI Basics"
+    issuer: "Dicoding"
+    date: "2024-12"
+    validUntil: "2027-12"
+    journey: true
+
+  - id: dicoding-data-visualization
+    type: course
+    title: "Learn the Basics of Data Visualization"
+    issuer: "Dicoding"
+    date: "2024-08"
+    validUntil: "2027-08"
+
+  - id: dicoding-google-cloud
+    type: course
+    title: "Learn Google Cloud Basics"
+    issuer: "Dicoding"
+    date: "2024-06"
+    validUntil: "2027-06"
+
+  - id: dicoding-javascript
+    type: course
+    title: "Learn JavaScript Programming Basics"
+    issuer: "Dicoding"
+    date: "2024-05"
+    validUntil: "2027-05"
+
+  - id: dicoding-backend-javascript
+    type: course
+    title: "Beginner Back-End Learning with JavaScript"
+    issuer: "Dicoding"
+    date: "2024-04"
+    validUntil: "2027-04"
+
+  - id: dicoding-aws-genai
+    type: course
+    title: "Learn Cloud Basics and Gen AI on AWS"
+    issuer: "Dicoding"
+    date: "2024-04"
+    validUntil: "2027-04"
+    journey: true

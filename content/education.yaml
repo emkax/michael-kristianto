@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Education
+# Same date format as experience.yaml. `gpa`, `highlights` and `activities`
+# are optional.
+# ─────────────────────────────────────────────────────────────────────────────
+
+education:
+  - id: binus-computer-science
+    institution: "BINUS University"
+    institutionUrl: "https://binus.ac.id/"
+    program: "Computer Science"
+    period:
+      start: "2025-08"
+      end: "present"
+    gpa: "3.87"
+    highlights:
+      - "Selected for the S Class Program, an accelerated and enriched track for high-achieving BINUSIAN Computer Science students."
+    activities:
+      - "Activist and elite-team member, Bina Nusantara Computer Club (BNCC)"

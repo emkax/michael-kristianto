@@ -1,0 +1,162 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ScrollTrigger } from "@/animations/gsap";
+import { getMotionLevel } from "@/animations/motion";
+import type { AmbientHandle } from "./ambient";
+import { SECTION_FORMATIONS, type FormationName } from "./formations";
+
+const OFFSETS: Record<FormationName, number> = {
+  cloud: 2.7,
+  network: 2.3,
+  clusters: 0,
+  helix: 2.5,
+  trajectory: 2.4,
+  rings: 2.8,
+  converge: 3.1,
+};
+
+function supportsWebGL() {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
+
+function cssVar(name: string, fallback: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
+/**
+ * Fixed layer behind the page that carries the ambient point cloud. It stays
+ * hidden over the hero (which has its own scene), fades in as the hero leaves,
+ * and changes shape as each section takes over the viewport. three.js loads
+ * only when the browser is idle.
+ */
+export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; mobile: boolean; quality: "auto" | "high" | "low" }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !enabled) return;
+    const narrow = window.matchMedia("(max-width: 767px)").matches;
+    if ((narrow && !mobile) || !supportsWebGL()) return;
+
+    const motion = getMotionLevel();
+    let handle: AmbientHandle | null = null;
+    let disposed = false;
+    const cleanups: (() => void)[] = [];
+
+    const start = async () => {
+      const { createAmbient } = await import("./ambient");
+      if (disposed) return;
+
+      // Sections in page order; a section without its own shape keeps the previous one.
+      const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]")).filter((s) => s.id !== "top");
+      const formations: FormationName[] = [];
+      const indexFor = sections.map((section) => {
+        const name = SECTION_FORMATIONS[section.id];
+        if (name && formations[formations.length - 1] !== name) formations.push(name);
+        return Math.max(0, formations.length - 1);
+      });
+      if (formations.length === 0) return;
+
+      const clusterSizes = Array.from(document.querySelectorAll<HTMLElement>("[data-cluster-size]")).map(
+        (el) => Number(el.dataset.clusterSize) || 1,
+      );
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+      const low = quality === "low" || (quality === "auto" && (narrow || weak));
+
+      try {
+        handle = createAmbient({
+          container: host,
+          formations,
+          formationOptions: { clusterSizes },
+          count: low ? 2200 : 4200,
+          animate: motion !== "off",
+          additive: document.documentElement.dataset.theme !== "light",
+          colors: {
+            accent: cssVar("--accent", "#5b8cff"),
+            muted: cssVar("--scene-high", "#8d919b"),
+            head: cssVar("--scene-head", "#f4f1ea"),
+          },
+          offsets: formations.map((name) => OFFSETS[name]),
+        });
+      } catch {
+        return;
+      }
+      const scene = handle;
+
+      sections.forEach((section, i) => {
+        const trigger = ScrollTrigger.create({
+          trigger: section,
+          start: "top 62%",
+          end: "bottom 62%",
+          onToggle: (self) => {
+            if (self.isActive) scene.setTarget(indexFor[i]);
+          },
+        });
+        cleanups.push(() => trigger.kill());
+      });
+
+      // Hidden over the hero, fading in as it scrolls away.
+      const hero = document.querySelector<HTMLElement>("[data-hero]");
+      if (hero) {
+        const fade = ScrollTrigger.create({
+          trigger: hero,
+          start: "top top",
+          end: "bottom 30%",
+          onUpdate: (self) => scene.setVisibility(self.progress * self.progress),
+          onLeave: () => scene.setVisibility(1),
+          onEnterBack: (self) => scene.setVisibility(self.progress * self.progress),
+        });
+        scene.setVisibility(fade.progress * fade.progress);
+        cleanups.push(() => fade.kill());
+      } else {
+        scene.setVisibility(1);
+      }
+
+      const onPointer = (event: PointerEvent) => {
+        scene.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
+      };
+      // Hovering a skill card lights up its cluster.
+      let lastHighlight = -1;
+      const onOver = (event: PointerEvent) => {
+        const card = (event.target as Element | null)?.closest<HTMLElement>("[data-cluster]");
+        const next = card ? Number(card.dataset.cluster) : -1;
+        if (next === lastHighlight) return;
+        lastHighlight = next;
+        scene.setHighlight(next);
+      };
+      const onVisibility = () => scene.setActive(document.visibilityState === "visible");
+      const onResize = () => scene.resize();
+      window.addEventListener("pointermove", onPointer, { passive: true });
+      document.addEventListener("pointerover", onOver, { passive: true });
+      document.addEventListener("visibilitychange", onVisibility);
+      window.addEventListener("resize", onResize);
+      cleanups.push(() => {
+        window.removeEventListener("pointermove", onPointer);
+        document.removeEventListener("pointerover", onOver);
+        document.removeEventListener("visibilitychange", onVisibility);
+        window.removeEventListener("resize", onResize);
+      });
+    };
+
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(() => void start(), { timeout: 2000 })
+      : window.setTimeout(() => void start(), 400);
+
+    return () => {
+      disposed = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+      cleanups.forEach((cleanup) => cleanup());
+      handle?.dispose();
+    };
+  }, [enabled, mobile, quality]);
+
+  return <div ref={hostRef} className="ambient-scene" aria-hidden="true" />;
+}

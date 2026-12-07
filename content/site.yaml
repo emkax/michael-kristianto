@@ -1,0 +1,170 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Site settings
+# Controls how the website looks and behaves. Personal content lives in the
+# other files in this folder. Run `npm run validate:content` after editing.
+# ─────────────────────────────────────────────────────────────────────────────
+
+meta:
+  title: "Michael Kristianto · AI & Machine Learning Engineer"
+  description: >-
+    Michael Kristianto (emkax) builds machine learning models across NLP,
+    computer vision, time series and tabular data, and the backend systems
+    that put them to work.
+  # Set this to the deployed domain so social previews use absolute URLs.
+  # Leave it null while developing locally.
+  url: null
+  locale: en_US
+  keywords:
+    - Michael Kristianto
+    - emkax
+    - machine learning engineer
+    - AI engineer
+    - deep learning
+    - data science
+    - BINUS University
+
+theme:
+  # dark | light
+  mode: dark
+  # Any 6-digit hex colour. Used for links, focus rings, highlights and the 3D scene.
+  accent: "#5B8CFF"
+
+motion:
+  # full   – every animation, including scroll-linked motion
+  # subtle – shorter, smaller entrance animations; no scroll-linked motion
+  # off    – no animation at all (visitors with "reduce motion" always get this)
+  intensity: full
+  # Inertial scrolling for mouse wheels and trackpads (desktop only).
+  smoothScroll: true
+  # A soft ring that trails the mouse cursor and grows over links.
+  cursor: true
+
+three:
+  # Turns the interactive 3D landscape in the hero on or off.
+  enabled: true
+  # auto picks a point density from the device; high / low force one.
+  quality: auto
+  # Render a lighter scene on phones. Set to false to show the static fallback instead.
+  mobile: true
+  # Lets the cursor push the landscape around.
+  interactive: true
+  # Shows the small readout that follows one optimiser through the landscape.
+  showReadout: true
+  # The point cloud behind the sections below the hero. It changes shape per
+  # section: embedding cloud, network, skill clusters, helix, descent path,
+  # orbits, and a single point at the contact section.
+  ambient: true
+
+# Bands of large moving type between sections. They react to scroll speed.
+marquee:
+  enabled: true
+  after:
+    - about
+    - journey
+  items:
+    - "Natural language processing"
+    - "Computer vision"
+    - "Time series"
+    - "Tabular models"
+    - "Multimodal fusion"
+    - "Model compression"
+    - "LLM guardrails"
+    - "Backend systems"
+
+navigation:
+  enabled: true
+  # Hide the bar while scrolling down, bring it back when scrolling up.
+  hideOnScroll: true
+  contactLabel: "Get in touch"
+
+hero:
+  # Each entry is one line of the headline.
+  headline:
+    - "Engineering"
+    - "intelligent"
+    - "systems."
+  # A line under the headline. The last words cycle once through the list on
+  # load; visitors can click them to see the next one.
+  rotating:
+    prefix: "I train models on"
+    words:
+      - "Indonesian product reviews"
+      - "Jakarta traffic cameras"
+      - "public complaints on X"
+      - "biomass chemistry"
+  # Letters of the headline thicken near the cursor (desktop, full motion).
+  interactiveHeadline: true
+  showScrollIndicator: true
+  actions:
+    - label: "See selected work"
+      href: "#work"
+      style: primary
+    - label: "Get in touch"
+      href: "#contact"
+      style: secondary
+    - label: "GitHub"
+      href: "https://github.com/emkax"
+      style: secondary
+
+# Order here is the order on the page. Set enabled: false to hide a section,
+# nav: false to keep it on the page but out of the navigation bar.
+sections:
+  - id: about
+    enabled: true
+    nav: true
+    label: "About"
+    title: "About"
+    intro: "Computer Science at BINUS University, machine learning in practice, and a few things outside it."
+  - id: work
+    enabled: true
+    nav: true
+    label: "Work"
+    title: "Selected work"
+    intro: "Case studies from models I have trained, benchmarked and shipped. Open any of them for the method, the numbers and what I learned."
+  - id: expertise
+    enabled: true
+    nav: true
+    label: "Expertise"
+    title: "Expertise"
+    intro: "What I work with, grouped by discipline. Select a skill to see the projects and roles where I used it."
+  - id: experience
+    enabled: true
+    nav: true
+    label: "Experience"
+    title: "Experience"
+    intro: "Where I build software today, what I own there, and where I study."
+  - id: journey
+    enabled: true
+    nav: true
+    label: "Journey"
+    title: "Journey"
+    intro: "From a first cloud course in 2024 to shipping AI systems, in the order it happened."
+  - id: recognition
+    enabled: true
+    nav: true
+    label: "Recognition"
+    title: "Recognition"
+    intro: "Competition results, certifications and training programmes."
+  - id: contact
+    enabled: true
+    nav: false
+    label: "Contact"
+    title: "Contact"
+
+projects:
+  # How many featured projects get a full case-study layout. Every other
+  # project is listed in the compact index underneath.
+  featuredCount: 4
+  showArchive: true
+  archiveTitle: "More from the lab"
+
+contact:
+  headline:
+    - "Have a hard problem"
+    - "and a pile of data?"
+  body: "I'm happy to talk about machine learning, data and backend work. Email is the fastest way to reach me."
+  showCopyEmail: true
+
+footer:
+  note: "Designed and built by Michael Kristianto."
+  showBackToTop: true

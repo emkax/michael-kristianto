@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Social links, shown in the contact section and the footer.
+#
+# platform   github | linkedin | email | x | instagram | kaggle | website | other
+# url        Full URL. For email use "mailto:you@example.com".
+# enabled    false keeps the entry here without showing it.
+# ─────────────────────────────────────────────────────────────────────────────
+
+links:
+  - id: email
+    platform: email
+    label: "Email"
+    handle: "michaelkristianto15@gmail.com"
+    url: "mailto:michaelkristianto15@gmail.com"
+    enabled: true
+
+  - id: github
+    platform: github
+    label: "GitHub"
+    handle: "emkax"
+    url: "https://github.com/emkax"
+    enabled: true
+
+  - id: linkedin
+    platform: linkedin
+    label: "LinkedIn"
+    handle: "michael-kristianto"
+    url: "https://www.linkedin.com/in/michael-kristianto/"
+    enabled: true
+
+  - id: x
+    platform: x
+    label: "X"
+    handle: "emkax47"
+    url: "https://x.com/emkax47"
+    enabled: true
+
+  - id: instagram
+    platform: instagram
+    label: "Instagram"
+    handle: "mmmkaa57"
+    url: "https://instagram.com/mmmkaa57"
+    enabled: false

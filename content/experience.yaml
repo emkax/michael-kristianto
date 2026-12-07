@@ -1,0 +1,103 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Professional experience
+# Entries are sorted by start date, newest first, unless you set `order`.
+#
+#   period.start         "YYYY-MM"
+#   period.end           "YYYY-MM", or "present" for a current role
+#   type                 Optional: Full-time, Part-time, Internship, Contract…
+#   organizationSummary  One line about the organisation itself
+#   focus                Areas of work. Each has:
+#                          title    short name for the area
+#                          context  what needed solving (optional)
+#                          work     what you did
+#                          result   why it mattered (optional)
+#   methods              Practices and methods, as opposed to tools
+#   responsibilities     Plain bullet list; used when there is no `focus`
+# ─────────────────────────────────────────────────────────────────────────────
+
+experiences:
+  - id: belimbing-ai-full-stack
+    organization: "belimbing.ai"
+    organizationUrl: "https://belimbing.ai/"
+    organizationSummary: >-
+      Builds custom AI systems and enterprise software around how a business
+      already works, plus ready-made AI products for sales, training and
+      recruitment.
+    role: "Full Stack Engineer"
+    period:
+      start: "2026-09"
+      end: "present"
+    description: >-
+      Workflow automation and LLM reliability for an AI product.
+    focus:
+      - title: "Operations automation"
+        context: "Staff scheduling and workload distribution."
+        work: >-
+          Built n8n-powered workflow automations for staff scheduling and for
+          distributing workload across the team.
+        result: "Better operational efficiency."
+      - title: "LLM reliability"
+        context: >-
+          Model responses feed into scores, so inconsistent or invented output
+          is a real risk.
+        work: >-
+          Engineered guardrails and structured-output validation around LLM
+          responses.
+        result: >-
+          Consistent model responses, more reliable scoring and fewer
+          hallucinations.
+    responsibilities:
+      - "Used n8n-powered workflow automation to optimise staff scheduling, workload distribution and operational efficiency."
+      - "Engineered LLM guardrails and structured-output validation to keep model responses consistent, improve scoring reliability and mitigate hallucinations."
+    technologies:
+      - n8n
+      - TypeScript
+      - Docker
+      - LLM guardrails
+    methods:
+      - Workflow automation
+      - Structured-output validation
+      - Guardrail design
+    featured: true
+
+  - id: fave-solution-backend
+    organization: "FAVE Solution"
+    organizationUrl: "https://www.favesolution.com/en/home"
+    organizationSummary: >-
+      A studio that designs and builds websites and brand identities for
+      businesses.
+    role: "Backend Developer"
+    period:
+      start: "2026-02"
+      end: "present"
+    description: >-
+      Database-driven backend features and file storage infrastructure.
+    focus:
+      - title: "Data layer"
+        context: "Features across several application modules depend on the same relational data."
+        work: >-
+          Designed and optimised relational data models, Prisma schemas and
+          SQL queries.
+        result: >-
+          More efficient, consistent and maintainable data access across
+          modules.
+      - title: "File storage"
+        context: "The application needs secure uploads and fast delivery of stored files."
+        work: >-
+          Integrated Cloudflare R2 through the AWS S3 SDK, covering secure
+          uploads, storage operations and optimised asset delivery.
+        result: "A scalable file-management workflow on an S3-compatible architecture."
+    responsibilities:
+      - "Engineered database-driven features by designing and optimising relational data models, Prisma schemas and SQL queries, improving data access efficiency, consistency and maintainability across modules."
+      - "Integrated Cloudflare R2 through the AWS S3 SDK to build file-management workflows with secure uploads, storage operations and optimised asset delivery on an S3-compatible architecture."
+    technologies:
+      - TypeScript
+      - Prisma
+      - PostgreSQL
+      - Cloudflare R2
+      - AWS S3 SDK
+    methods:
+      - Relational data modelling
+      - Query optimisation
+      - Object storage
+    featured: true

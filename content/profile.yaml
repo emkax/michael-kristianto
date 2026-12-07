@@ -1,0 +1,141 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Profile: who you are. Used by the hero, about section, journey, metadata and footer.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "Michael Kristianto"
+handle: "emkax"
+role: "AI & Machine Learning Engineer"
+location: "Indonesia"
+email: "michaelkristianto15@gmail.com"
+
+# Short introduction under the hero headline. Keep it under ~300 characters.
+summary: >-
+  I'm a Computer Science undergraduate at BINUS University. I build machine
+  learning models across NLP, computer vision, time series and tabular data,
+  and the pipelines and backends that put them to work.
+
+# Optional availability badge in the hero. Turn it on when it's true.
+availability:
+  enabled: false
+  label: "Open to new opportunities"
+
+# Short "right now" lines shown at the bottom of the hero.
+now:
+  - label: "Working"
+    value: "Full Stack Engineer at belimbing.ai"
+  - label: "Studying"
+    value: "Computer Science, BINUS University"
+
+about:
+  lead: >-
+    I like problems where the answer has to be learned from data, and then has
+    to hold up outside the notebook.
+  paragraphs:
+    - >-
+      I study Computer Science at BINUS University, in the S Class Program for
+      high-achieving students. I started with online courses on Python, AI and
+      machine learning in late 2024, and I have been building models ever
+      since: for language, vision, forecasting and tabular data, along with
+      the pipelines and services that make them useful.
+    - >-
+      Much of my data is Indonesian. Tokopedia reviews written the way people
+      actually talk, complaints about broken sidewalks posted from 33 regions,
+      CCTV footage of riders in Tomang, Jakarta. Data like that rarely comes
+      ready to use, so most of my projects start with a scraper or a dataset I
+      assemble myself.
+    - >-
+      Right now I'm a full stack engineer at belimbing.ai, automating
+      operations with n8n and putting guardrails and structured-output
+      validation around LLM responses. At FAVE Solution I build
+      database-driven backend features on PostgreSQL and Prisma, with
+      S3-compatible file storage on Cloudflare R2.
+    - >-
+      Competitions keep my methods honest. In 2026 I took first and third
+      place in two Datathon tasks on Kaggle and sixth in the JOINTS x INSPIRE
+      data science competition.
+
+  # Headline numbers. Plain numbers count up as they scroll into view.
+  numbers:
+    - value: "3.87"
+      label: "GPA in Computer Science at BINUS University"
+    - value: "45,510"
+      label: "Tokopedia reviews in the sentiment dataset I scraped"
+    - value: "0.973"
+      label: "Macro F1 of the GEMASTIK multimodal system"
+    - value: "1st"
+      label: "Datathon 2026, next-article prediction"
+
+  # How you approach problems, in the order you apply them. Each principle
+  # points at real work. `stage` labels its step in the process diagram.
+  principles:
+    - stage: "Data"
+      title: "Start from the data"
+      body: >-
+        Several of my datasets began as scrapers I wrote: Tokopedia reviews
+        with Selenium, public complaints from X, CCTV footage from several
+        sources. Knowing where the data came from shapes every later choice.
+    - stage: "Models"
+      title: "Compare before committing"
+      body: >-
+        I rarely trust a single architecture. For helmet detection I
+        benchmarked YOLOv11-L, YOLOv11-N, YOLOv8-L and Faster R-CNN. For
+        review sentiment I compared BiLSTM and GRU models against a TF-IDF
+        and SVM baseline.
+    - stage: "Deployment"
+      title: "Fit the model to where it runs"
+      body: >-
+        Structured pruning and INT8 quantization took a vision model from
+        5.44 MB to 2.84 MB and its latency from 21 ms to 15 ms, so it could
+        run beside the rest of the system.
+    - stage: "Outputs"
+      title: "Constrain what models say"
+      body: >-
+        At belimbing.ai, LLM responses pass through guardrails and
+        structured-output validation so scores stay consistent and
+        hallucinations are caught before they reach anyone.
+
+  # Life outside the day job.
+  # icon: cpu | users | trophy | code | book | camera | globe | flask
+  interests:
+    - title: "Tinkering with microcontrollers"
+      icon: cpu
+      body: >-
+        Three ESP32 builds so far: a slot machine on an LED matrix, a camera
+        that sends what it sees to Gemini, and a LaTeX renderer for a
+        160×80 screen.
+      links:
+        - label: "ESP32-CAM Gemini"
+          url: "https://github.com/emkax/ESP32CAM_GEMINI_CAMERA"
+        - label: "LaTeX renderer"
+          url: "https://github.com/emkax/screen_latex_encoding_esp32"
+        - label: "Slot machine"
+          url: "https://github.com/emkax/esp32-ledmatrix-slot-machine"
+    - title: "Learning in public"
+      icon: users
+      body: >-
+        Activist and elite-team member at Bina Nusantara Computer Club, and a
+        course experience tester for Dicoding, where I first learned Python
+        and machine learning.
+    - title: "Competing"
+      icon: trophy
+      body: >-
+        Datathons and data science competitions. A leaderboard tells you
+        quickly whether an idea actually worked.
+
+  # Compact fact sheet beside the narrative.
+  facts:
+    - label: "Based in"
+      value: "Indonesia"
+    - label: "Studying"
+      value: "Computer Science, BINUS University (S Class)"
+    - label: "Working at"
+      value: "belimbing.ai, FAVE Solution"
+    - label: "Focus"
+      value: "NLP, computer vision, time series, tabular ML"
+    - label: "Certified"
+      value: "AWS Certified Cloud Practitioner"
+
+# The Journey section is built from dated entries in the other files. Add
+# milestones here for things that don't belong anywhere else.
+journey:
+  milestones: []

@@ -1,0 +1,150 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Skills
+#
+# domain    Filter group: ai | data | engineering | practice
+# primary   true for your core specialisation; these get larger type
+# items     A plain name, or { name, aliases } when projects or roles list the
+#           same skill under different names. The site links each skill to the
+#           projects and roles whose `technologies` mention it.
+# ─────────────────────────────────────────────────────────────────────────────
+
+domains:
+  - id: ai
+    label: "AI & ML"
+  - id: data
+    label: "Data"
+  - id: engineering
+    label: "Engineering"
+  - id: practice
+    label: "Practice"
+
+categories:
+  - id: machine-learning
+    title: "Machine learning"
+    description: "Tabular models and strong baselines: an XGBoost surrogate for biomass blends, TF-IDF with an SVM for review sentiment."
+    domain: ai
+    primary: true
+    items:
+      - Scikit-learn
+      - XGBoost
+      - CatBoost
+      - LightGBM
+      - name: Model evaluation
+      - name: Hyperparameter tuning
+      - name: Optimisation
+        aliases: ["Genetic algorithm"]
+
+  - id: deep-learning
+    title: "Deep learning & AI"
+    description: "Language and vision models in PyTorch and TensorFlow, from fine-tuned IndoBERT to benchmarked object detectors, compressed for deployment."
+    domain: ai
+    primary: true
+    items:
+      - PyTorch
+      - name: TensorFlow
+        aliases: ["Keras"]
+      - name: Natural language processing
+        aliases: ["NLP", "IndoBERT", "BiLSTM", "GRU"]
+      - name: Computer vision
+        aliases: ["Computer Vision", "YOLO", "YOLOv11", "Faster R-CNN", "OpenCV", "Torchvision"]
+      - name: Transformers
+      - name: Multimodal learning
+        aliases: ["Multimodal fusion"]
+      - name: Model compression
+        aliases: ["INT8 quantization", "LoRA"]
+
+  - id: generative-ai
+    title: "Generative & agentic AI"
+    description: "LLM features held to a structure: guardrails at belimbing.ai, Gemini-built knowledge graphs, Qwen-written merchant insights."
+    domain: ai
+    primary: true
+    items:
+      - LangChain
+      - LangGraph
+      - name: Retrieval-augmented generation (RAG)
+      - name: Vector databases
+      - name: Prompt engineering
+      - name: LLM applications
+        aliases: ["LLM Applications", "Gemini API"]
+      - name: LLM guardrails
+      - name: Agentic AI workflows
+
+  - id: time-series
+    title: "Time series"
+    description: "Forecasting, including the traffic-speed task that placed 3rd at Datathon 2026."
+    domain: ai
+    primary: false
+    items:
+      - name: Time series analysis
+      - name: Forecasting
+
+  - id: data-science
+    title: "Data science & analytics"
+    description: "Exploring, cleaning and engineering features for every dataset on this page."
+    domain: data
+    primary: false
+    items:
+      - name: Exploratory data analysis
+      - name: Statistical analysis
+      - name: Predictive modelling
+      - name: Feature engineering
+      - name: Data visualisation
+
+  - id: data-engineering
+    title: "Data engineering"
+    description: "Pipelines that collect and prepare data: scrapers for X and Tokopedia, and CCTV datasets from several sources."
+    domain: data
+    primary: false
+    items:
+      - name: Data pipelines
+      - name: ETL / ELT
+      - name: Data modelling
+      - Pandas
+      - NumPy
+      - name: Web scraping
+        aliases: ["Selenium"]
+
+  - id: programming
+    title: "Programming & software engineering"
+    description: "Python for models, TypeScript for services, C and C++ for microcontrollers."
+    domain: engineering
+    primary: false
+    items:
+      - Python
+      - TypeScript
+      - SQL
+      - C/C++
+      - name: Data structures & algorithms
+      - name: Object-oriented programming
+      - name: REST APIs
+        aliases: ["FastAPI", "Flask"]
+
+  - id: backend-infrastructure
+    title: "Backend & infrastructure"
+    description: "PostgreSQL, Prisma and S3-compatible storage at FAVE Solution; n8n and Docker at belimbing.ai."
+    domain: engineering
+    primary: false
+    items:
+      - PostgreSQL
+      - Prisma
+      - name: Cloudflare R2
+        aliases: ["AWS S3 SDK"]
+      - Docker
+      - AWS
+      - Google Cloud
+      - n8n
+      - Git
+
+  - id: practice
+    title: "Ways of working"
+    description: "How I work with people, code and documentation."
+    domain: practice
+    primary: false
+    items:
+      - name: Version control
+      - name: API development
+      - name: Technical documentation
+      - name: Research-oriented thinking
+      - name: Analytical problem solving
+      - name: Clear communication
+      - name: Teamwork & collaboration

@@ -1,0 +1,428 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Projects
+# Add a project by copying an entry and changing its values. Projects with
+# featured: true get a full case-study layout (up to site.yaml →
+# projects.featuredCount); the rest appear in the compact index.
+#
+#   date        "YYYY-MM" or "YYYY"; projects are sorted newest first
+#               unless you set `order` (lower numbers first).
+#   role        Your part in the project, in a few words.
+#   objective   What the project set out to do.
+#   problem     Why it was hard or worth doing.
+#   challenges  Specific difficulties (list).
+#   approach    Method, in order (list).
+#   outcome     What came out of it.
+#   metrics     Up to six headline numbers. Only real, measured values.
+#   facts       Small label/value pairs shown in the case study.
+#   results     A chart: type bars (length from zero) or dots (position on a
+#               min–max axis, for values that sit close together).
+#   image       Path under /public (e.g. /projects/my-shot.webp) or a URL.
+#   gallery     Several images with tabs, e.g. one input through several models.
+#   visual      Generated artwork used when there is no image:
+#               fusion | detection | sequence | simplex | graph | field
+#   journey     true / false to include or leave out of the Journey section.
+# ─────────────────────────────────────────────────────────────────────────────
+
+projects:
+  - id: infrastructure-social-sensing
+    title: "Infrastructure Social Sensing"
+    subtitle: "PEDESTRIAN-SAFE"
+    date: "2026-08"
+    category: "Multimodal learning"
+    context: "Built for GEMASTIK 2026"
+    featured: true
+    order: 1
+    role: "Multimodal modelling and model optimisation"
+    description: >-
+      A multimodal system that turns social-media complaints about broken
+      public facilities into classified, located and prioritised reports.
+    objective: >-
+      Turn informal complaints into reports a city could act on: what is
+      broken, where it is, and how urgent it is.
+    problem: >-
+      Reports of damaged sidewalks, roads, street lights and drainage are
+      scattered across social media as informal text and photos. Nobody can
+      act on them until each one is classified, placed on a map and ranked
+      by urgency.
+    contribution: >-
+      Integrated text, image and spatial information through an adaptive
+      multimodal fusion approach, and optimised the models for deployment
+      with structured pruning, LoRA and INT8 quantization.
+    challenges:
+      - "Complaints are written in informal Indonesian and rarely give an exact address."
+      - "The damage categories are imbalanced: a few types make up most of the reports."
+      - "Text, vision and location models all have to run together as one pipeline."
+    approach:
+      - "Collected public complaints from X with 192 keyword phrases across 33 Indonesian regions."
+      - "Fine-tuned IndoBERT for multi-label classification over 18 facility-damage categories, plus a token model that tags facility, damage, severity and location words."
+      - "Geocoded street names with OpenStreetMap Nominatim and ranked reports by severity, engagement and recency."
+      - "Checked photos with YOLOv11, then pruned and quantised the vision model for faster inference."
+    outcome: >-
+      Every component added in the ablation study raised the score. The full
+      system, with location intelligence and adaptive fusion, reached a macro
+      F1 of 0.973.
+    metrics:
+      - value: "0.973"
+        label: "Macro F1, best configuration"
+      - value: "5.44 → 2.84 MB"
+        label: "Vision model size"
+      - value: "21 → 15 ms"
+        label: "Vision model latency"
+    facts:
+      - label: "Damage categories"
+        value: "18"
+      - label: "Regions covered"
+        value: "33"
+      - label: "Scraping keywords"
+        value: "192"
+      - label: "Priority tiers"
+        value: "4"
+    results:
+      title: "Ablation study, macro F1"
+      caption: "Each configuration adds one component to the one before it."
+      type: dots
+      min: 0.9
+      max: 1
+      decimals: 3
+      items:
+        - label: "YOLOv11 + IndoBERT"
+          value: 0.913
+        - label: "Efficient YOLOv11"
+          value: 0.928
+        - label: "+ Multi-task IndoBERT"
+          value: 0.947
+        - label: "+ Efficient multi-task, location intelligence"
+          value: 0.961
+        - label: "+ Adaptive multimodal fusion"
+          value: 0.973
+          highlight: true
+    technologies:
+      - Python
+      - PyTorch
+      - Transformers
+      - IndoBERT
+      - YOLOv11
+      - LoRA
+      - INT8 quantization
+      - NLP
+      - Computer Vision
+      - Multimodal fusion
+    links:
+      github: "https://github.com/emkax/infrastructure-social-sensing"
+      demo: null
+    visual: fusion
+
+  - id: motorcycle-helmet-detection
+    title: "Motorcycle Helmet Detection"
+    date: "2025-05"
+    category: "Computer vision"
+    featured: true
+    order: 2
+    role: "Dataset curation, training and benchmarking"
+    description: >-
+      Helmet-use detection on public CCTV footage, benchmarking four object
+      detectors on accuracy against inference speed.
+    objective: >-
+      Find which detector gives the best balance of accuracy and speed for
+      checking helmet use on real traffic cameras.
+    problem: >-
+      Checking helmet use from traffic cameras by hand doesn't scale, and real
+      CCTV footage is low resolution, crowded and changes completely between
+      day and night.
+    contribution: >-
+      Curated and prepared real-world CCTV datasets from multiple sources,
+      covering organisation, preprocessing, annotation handling and
+      model-ready configuration. Trained and evaluated YOLOv11-L, YOLOv11-N,
+      YOLOv8-L and Faster R-CNN to benchmark detection accuracy against
+      inference efficiency.
+    challenges:
+      - "Riders are small in the frame and often overlap each other."
+      - "Lighting changes completely between daytime and night footage."
+      - "Footage came from several sources and needed consistent annotations."
+    approach:
+      - "Four classes: full-face helmet, half-face helmet, no helmet and invalid."
+      - "Compared single-stage YOLO models from nano to large with a two-stage Faster R-CNN."
+      - "Ran the trained models against live public CCTV streams in daylight and at night."
+    outcome: >-
+      All four detectors were trained on the same data and run on the same
+      footage, so their trade-offs can be compared frame by frame. The tabs
+      on the image show one daytime frame through three of them.
+    metrics:
+      - value: "4"
+        label: "Detection architectures benchmarked"
+      - value: "4"
+        label: "Helmet classes"
+    facts:
+      - label: "Classes"
+        value: "Full-face, half-face, none, invalid"
+      - label: "Lighting"
+        value: "Day and night footage"
+      - label: "Training"
+        value: "Google Colab"
+    technologies:
+      - Python
+      - PyTorch
+      - YOLO
+      - Faster R-CNN
+      - OpenCV
+      - Torchvision
+      - Computer Vision
+    links:
+      github: "https://github.com/emkax/motorcycle-helmet-detection"
+      demo: null
+    image: "/projects/helmet-yolov11l-day.webp"
+    imageAlt: "YOLOv11-L detections on a public CCTV frame in Tomang, Jakarta. Riders are boxed and labelled full-face helmet, half-face helmet or no helmet."
+    gallery:
+      - label: "YOLOv11-L"
+        src: "/projects/helmet-yolov11l-day.webp"
+        alt: "YOLOv11-L detections on a public CCTV frame in Tomang, Jakarta. Each rider's head is boxed and labelled full-face helmet, half-face helmet or no helmet."
+        caption: "Boxes each rider's head and labels it full-face helmet, half-face helmet or no helmet."
+      - label: "YOLOv8-L"
+        src: "/projects/helmet-yolov8l-day.webp"
+        alt: "YOLOv8-L detections on the same CCTV frame, with head-level boxes labelled by helmet type."
+        caption: "The same frame and classes through the YOLOv8 large model."
+      - label: "Faster R-CNN"
+        src: "/projects/helmet-frcnn-day.webp"
+        alt: "Faster R-CNN detections on the same CCTV frame. Boxes cover each whole rider and show a helmet label with a confidence score."
+        caption: "The two-stage detector boxes the whole rider and prints a confidence score on each label."
+
+  - id: tokopedia-sentiment-analysis
+    title: "Tokopedia Review Sentiment"
+    date: "2026-01"
+    category: "Natural language processing"
+    featured: true
+    order: 3
+    role: "Scraper, training pipeline and model comparison"
+    description: >-
+      An Indonesian e-commerce sentiment classifier, from a Selenium scraper
+      to bidirectional sequence models.
+    objective: >-
+      Classify Tokopedia reviews as positive, neutral or negative, and find
+      out which model handles the rarer classes best.
+    problem: >-
+      Marketplace reviews are informal Indonesian with a heavy positive skew,
+      so a model that mostly predicts "positive" can look accurate while
+      learning very little about the other classes.
+    contribution: >-
+      Built the scraper and the training pipeline, then compared BiLSTM and
+      GRU architectures on learned embeddings against a TF-IDF and SVM
+      baseline, using class weights to handle the imbalance.
+    challenges:
+      - "About 86% of the test reviews are positive."
+      - "Reviews are written in informal Indonesian."
+      - "Neutral reviews are the hardest class to separate from the other two."
+    approach:
+      - "Scraped review text and star ratings with Selenium and BeautifulSoup, expanding truncated comments and following pagination."
+      - "Derived labels from ratings: 1–2 negative, 3 neutral, 4–5 positive."
+      - "Trained stacked bidirectional LSTM and GRU models with early stopping and learning-rate scheduling."
+    outcome: >-
+      The GRU reached 86.86% test accuracy. TF-IDF with an SVM scored higher
+      on accuracy, 90.33%, but recognised only 20% of neutral reviews. The
+      GRU recognised 52%, which made the sequence models the better fit for
+      the classes that matter.
+    metrics:
+      - value: "86.86%"
+        label: "Test accuracy"
+      - value: "45,510"
+        label: "Reviews in the dataset"
+    facts:
+      - label: "Labels"
+        value: "Negative, neutral, positive"
+      - label: "Tokenizer vocabulary"
+        value: "10,000 of 20,559 words"
+      - label: "Embedding size"
+        value: "128"
+    results:
+      title: "Test accuracy by model"
+      caption: "Recall on the neutral class shown beside each model. The SVM and BiLSTM used a 72/8/20 split, the GRU 70/15/15."
+      type: bars
+      unit: "%"
+      decimals: 2
+      max: 100
+      items:
+        - label: "TF-IDF + SVM"
+          value: 90.33
+          note: "neutral recall 0.20"
+        - label: "BiLSTM"
+          value: 86.88
+          note: "neutral recall 0.45"
+        - label: "GRU"
+          value: 86.86
+          note: "neutral recall 0.52"
+          highlight: true
+    technologies:
+      - Python
+      - TensorFlow
+      - Keras
+      - BiLSTM
+      - GRU
+      - NLP
+      - Selenium
+      - Scikit-learn
+    links:
+      github: "https://github.com/emkax/sentiment_analysis_ecommerce"
+      demo: null
+    visual: sequence
+
+  - id: biomass-blend-optimization
+    title: "Biomass Blend Optimization"
+    date: "2026-05"
+    category: "Optimization"
+    featured: true
+    order: 4
+    role: "Surrogate model and optimiser"
+    description: >-
+      A genetic algorithm that searches thousands of biomass mixtures, scored
+      by an XGBoost surrogate model instead of physical tests.
+    objective: >-
+      Find blends that burn hotter and cleaner without testing every
+      combination physically.
+    problem: >-
+      Blending biomass feedstocks trades heating value and efficiency against
+      emissions, and testing every candidate blend physically is impractical.
+    contribution: >-
+      Built a multi-output XGBoost surrogate that predicts HHV, efficiency and
+      emission from a blend's composition, then used it inside a genetic
+      algorithm to search sparse mixtures whose fractions sum to 100%.
+    challenges:
+      - "Fractions must stay non-negative and add up to exactly 100%."
+      - "The targets pull against each other: heating value and efficiency up, emissions down."
+      - "Every candidate needs a fast prediction so the search can score thousands of them."
+    approach:
+      - "Generated sparse candidate blends with Dirichlet sampling."
+      - "Computed blend properties by mass-weighted mixing of VM, FC, ash, C, H, O, N and S values."
+      - "Evolved candidates with selection, crossover, mutation and elitism against a weighted objective."
+    outcome: >-
+      The best blend reached a composite score of 26.32, with an HHV of
+      19.94, efficiency of 47.59 and emission of 8.70. On held-out data the
+      surrogate explains 84–88% of the variance in each target.
+    metrics:
+      - value: "26.32"
+        label: "Composite optimisation score"
+      - value: "19.94"
+        label: "HHV of the best blend"
+      - value: "47.59"
+        label: "Efficiency"
+      - value: "8.70"
+        label: "Emission"
+    facts:
+      - label: "Population"
+        value: "80 blends"
+      - label: "Generations"
+        value: "100"
+      - label: "Elite kept"
+        value: "10 per generation"
+      - label: "Mutation rate"
+        value: "0.15"
+    results:
+      title: "Surrogate accuracy on held-out data, R²"
+      caption: "One XGBoost regressor per target, 300 trees each, evaluated on a 20% test split."
+      type: bars
+      decimals: 3
+      max: 1
+      items:
+        - label: "HHV"
+          value: 0.877
+          highlight: true
+        - label: "Emission"
+          value: 0.86
+        - label: "Efficiency"
+          value: 0.843
+    technologies:
+      - Python
+      - XGBoost
+      - Scikit-learn
+      - NumPy
+      - Pandas
+      - Genetic algorithm
+    links:
+      github: "https://github.com/emkax/BiomassMixtureOptimization"
+      demo: null
+    visual: simplex
+
+  - id: knowledge-graph-notebook
+    title: "Knowledge Graph Notebook"
+    date: "2026-06"
+    category: "Generative AI"
+    featured: false
+    description: >-
+      A Flask app that turns documents into interactive knowledge graphs
+      using Gemini structured output, with a rule-based extractor as a
+      fallback when the API fails.
+    technologies:
+      - Python
+      - Flask
+      - Gemini API
+      - Pydantic
+      - LLM Applications
+    links:
+      github: "https://github.com/emkax/knowledge-graph-notebook"
+    visual: graph
+
+  - id: paylabs-merchant-intelligence
+    title: "PayLabs Merchant Intelligence"
+    date: "2026-02"
+    category: "AI application"
+    featured: false
+    description: >-
+      Signed payment integration with the PayLabs API and a merchant
+      analytics dashboard with recommendations generated by Alibaba Cloud's
+      Qwen models.
+    technologies:
+      - Python
+      - FastAPI
+      - Next.js
+      - TypeScript
+      - Docker
+      - Terraform
+      - LLM Applications
+    links:
+      github: "https://github.com/emkax/paylabsxalibaba"
+
+  - id: esp32-cam-gemini
+    title: "ESP32-CAM Gemini Vision"
+    date: "2026-01"
+    category: "Embedded AI"
+    featured: false
+    description: >-
+      An ESP32-CAM captures a frame, sends it to Gemini for analysis and
+      renders the answer, LaTeX included, on a small TFT display.
+    technologies:
+      - C/C++
+      - ESP32
+      - Gemini API
+    links:
+      github: "https://github.com/emkax/ESP32CAM_GEMINI_CAMERA"
+
+  - id: sea-catering
+    title: "SEA Catering"
+    date: "2025-07"
+    category: "Web application"
+    featured: false
+    description: >-
+      A meal-subscription web app with sign-up, login, menus, subscriptions
+      and testimonials, built with Next.js and deployed on Vercel.
+    technologies:
+      - TypeScript
+      - Next.js
+      - Prisma
+      - Supabase
+    links:
+      github: "https://github.com/emkax/sea_catering"
+      demo: "https://sea-catering-pink.vercel.app"
+
+  - id: car-condition-ml
+    title: "Car Condition Clustering"
+    date: "2025-02"
+    category: "Machine learning"
+    featured: false
+    journey: true
+    description: >-
+      A clustering model that groups used cars by condition from mileage,
+      age, fuel type and price.
+    technologies:
+      - Python
+      - Scikit-learn
+      - Pandas
+    links:
+      github: "https://github.com/emkax/CarConditionML"
