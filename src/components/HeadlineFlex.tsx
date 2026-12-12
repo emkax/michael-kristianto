@@ -2,11 +2,11 @@
 
 import { useEffect } from "react";
 import { SplitText } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { useMotionLevel } from "@/animations/motion";
 
-const BASE_WEIGHT = 540;
-const PEAK_WEIGHT = 820;
-const WIDTH = 116;
+const BASE_WEIGHT = 530;
+const PEAK_WEIGHT = 690;
+const WIDTH = 100;
 
 /**
  * Letters of the hero headline grow heavier near the cursor, using the
@@ -14,11 +14,12 @@ const WIDTH = 116;
  * headline is untouched everywhere else.
  */
 export function HeadlineFlex({ target }: { target: string }) {
+  const motion = useMotionLevel();
   useEffect(() => {
     const heading = document.getElementById(target);
     const area = heading?.closest<HTMLElement>("[data-hero]");
     if (!heading || !area) return;
-    if (getMotionLevel() !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (motion !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     let disposed = false;
     let split: SplitText | null = null;
@@ -120,7 +121,7 @@ export function HeadlineFlex({ target }: { target: string }) {
       cleanups.forEach((cleanup) => cleanup());
       split?.revert();
     };
-  }, [target]);
+  }, [target, motion]);
 
   return null;
 }

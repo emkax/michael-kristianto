@@ -4,7 +4,7 @@ import { Columns2, MoveHorizontal, Search } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { gsap } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { useMotionLevel } from "@/animations/motion";
 
 export interface MediaImage {
   src: string;
@@ -51,11 +51,12 @@ export function ProjectMedia({ images, visual, panelId }: Props) {
   const singleActive = !isSandbox && !compareActive;
   const clickOpensPanel = Boolean(panelId && !isSandbox && !compareActive);
 
+  const motion = useMotionLevel();
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const full = getMotionLevel() === "full";
+    const full = motion === "full";
     const tiltEnabled = full && !isSandbox && !compareActive;
 
     const rx = tiltEnabled ? gsap.quickTo(frame, "rotationX", { duration: 0.8, ease: "power3.out" }) : null;
@@ -152,7 +153,7 @@ export function ProjectMedia({ images, visual, panelId }: Props) {
       frame.removeEventListener("pointerenter", onEnter);
       frame.removeEventListener("pointerleave", onLeave);
     };
-  }, [panelId, isSandbox, compareActive, singleActive, clickOpensPanel, images.length]);
+  }, [motion, panelId, isSandbox, compareActive, singleActive, clickOpensPanel, images.length]);
 
   useEffect(() => {
     return () => {
@@ -217,11 +218,11 @@ export function ProjectMedia({ images, visual, panelId }: Props) {
   const rightImg = images[rightIdx] ?? images[Math.min(1, images.length - 1)];
 
   return (
-    <figure className="flex flex-col gap-3">
+    <figure className="flex min-w-0 flex-col gap-3">
       <div
         ref={frameRef}
         className={`case-media ${clickOpensPanel ? "cursor-pointer" : ""} ${compareActive ? "cursor-ew-resize touch-none select-none" : ""}`}
-        data-interactive={isSandbox || hasTabs ? "true" : undefined}
+        data-interactive={isSandbox ? "true" : undefined}
         data-reveal="media"
         onClick={onClick}
         onPointerDown={onComparePointerDown}
@@ -321,7 +322,7 @@ export function ProjectMedia({ images, visual, panelId }: Props) {
             <div className="flex flex-wrap items-center justify-between gap-3">
               {compareActive ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="flex items-center gap-1" role="group" aria-label="Left detector">
+                  <div className="detectors flex flex-wrap items-center gap-1" role="group" aria-label="Left detector">
                     <span className="t-data mr-1 text-[0.7rem] text-muted">L:</span>
                     {images.map((image, index) => (
                       <button
@@ -338,7 +339,7 @@ export function ProjectMedia({ images, visual, panelId }: Props) {
                   <span className="t-data text-faint" aria-hidden="true">
                     vs
                   </span>
-                  <div className="flex items-center gap-1" role="group" aria-label="Right detector">
+                  <div className="detectors flex flex-wrap items-center gap-1" role="group" aria-label="Right detector">
                     <span className="t-data mr-1 text-[0.7rem] text-muted">R:</span>
                     {images.map((image, index) => (
                       <button

@@ -1,0 +1,248 @@
+/* Portfolio masthead */
+.masthead {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  position: relative;
+}
+.masthead [inert] { visibility: hidden; }
+.masthead nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: transform .5s var(--ease-out-expo);
+}
+.brand:hover { transform: scale(1.08) rotate(-4deg); }
+.sound, .exhibit button, .explore > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--bg) 30%, transparent);
+  transition: color .3s, background .3s, border-color .3s;
+}
+.sound {
+  gap: 2px;
+  border-color: transparent;
+  background: none;
+}
+.sound span { background: currentColor; width: 2px; border-radius: 2px; }
+.sound[aria-pressed="true"] { color: var(--accent-text); }
+.sound[aria-pressed="true"] span { animation: oscillate .76s ease-in-out infinite alternate; }
+@keyframes oscillate { from { transform: scaleY(.27); } to { transform: scaleY(1.28); } }
+.sound:hover, .exhibit button:hover, .explore:hover > span {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+/* Live sculpture and first-paint render share the same camera framing. */
+.hero-frame {
+  min-height: max(100svh, 42rem);
+  position: relative;
+  display: flex;
+  align-items: center;
+  --foot: clamp(1.75rem, 5svh, 4rem);
+}
+.sculpture {
+  position: absolute;
+  inset: 3% -6% 2% 49%;
+  z-index: auto;
+  user-select: none;
+}
+.sculpture-live, .sculpture-still {
+  position: absolute;
+  inset: 0 0 0 -22%;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 24%), linear-gradient(0deg, transparent, black 14% 86%, transparent);
+  mask-composite: intersect;
+}
+/* When the entire canvas fits inside an ultrawide viewport, dissolve its far edge. */
+@media (min-width: 1800px) {
+  .sculpture-live, .sculpture-still {
+    mask-image: linear-gradient(90deg, transparent, black 24% 82%, transparent),
+      linear-gradient(0deg, transparent, black 14% 86%, transparent);
+  }
+}
+.sculpture-live { z-index: 1; opacity: 0; transition: opacity .4s ease; }
+.sculpture-live[data-ready] { opacity: 1; }
+.sculpture { mix-blend-mode: screen; }
+.sculpture-still {
+  background-position: center;
+  /* The camera fits a minimum horizontal span on tall screens. */
+  background-size: auto min(100%, 90.33vw, 1626px);
+  background-repeat: no-repeat;
+  transition: opacity .45s;
+}
+.sculpture-live[data-ready] + .sculpture-still { opacity: 0; }
+.sculpture[data-interactive="true"] canvas {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.sculpture canvas:active { cursor: grabbing; }
+.sculpture canvas { height: 100%; width: 100%; }
+[data-theme="light"] .sculpture { filter: invert(1) hue-rotate(180deg); }
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 30% 44% at 79% 53%, rgb(70 21 146 / .32), transparent 87%),
+    radial-gradient(ellipse 45% 65% at 97% 54%, rgb(55 12 114 / .14), transparent 80%);
+  pointer-events: none;
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  width: 53%;
+  padding-block: 8rem;
+}
+.hero-role, .explore, .exhibit-caption {
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
+  font-family: var(--font-mono);
+  font-variation-settings: "wdth" 86;
+  font-size: .66rem;
+  font-weight: 420;
+  letter-spacing: .095em;
+  line-height: 1.6;
+}
+.hero-role {
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 3.7svh, 2.75rem);
+  font-size: clamp(.65rem, .86vw, .84rem);
+  color: color-mix(in srgb, var(--fg) 86%, var(--fg-muted));
+}
+.signal {
+  width: 2.4rem;
+  height: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 12px #8648ff;
+  position: relative;
+}
+.signal::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px #8648ff;
+}
+.hero-name {
+  margin: 0 0 0 -.054em;
+  font-size: clamp(4.5rem, min(8.63vw, 15svh), 10rem);
+  letter-spacing: -.052em;
+  font-weight: 530;
+  line-height: .95;
+}
+.hero-name .rise-line > span { white-space: nowrap; }
+.hero-name .rise-line:last-child > span::after {
+  content: "";
+  display: inline-block;
+  width: .108em;
+  height: .108em;
+  margin-left: .065em;
+  border-radius: 50%;
+  background: #9965ff;
+  box-shadow: 0 0 .25em #793aff4d;
+}
+.hero-intro {
+  margin-top: clamp(1.55rem, 3.6svh, 2.8rem);
+  max-width: 43ch;
+  font-size: clamp(1rem, 1.37vw, 1.38rem);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--fg-muted) 84%, var(--fg));
+  text-wrap: pretty;
+}
+.hero-actions { margin-top: clamp(1.75rem, 4.3svh, 3rem); }
+.hero-actions .btn { height: 3.25rem; padding: 0 1.55rem; gap: .75rem; }
+.hero-actions .btn-primary { gap: 1.5rem; }
+.hero-actions .btn-primary:hover svg { transform: translate(3px, 3px); }
+.explore, .exhibit {
+  position: absolute;
+  bottom: var(--foot);
+  z-index: 2;
+  height: 44px;
+}
+.explore { gap: .95rem; color: var(--fg-muted); }
+.explore > span { width: 36px; height: 36px; color: var(--fg); }
+.explore:hover { color: var(--fg); }
+.explore svg { animation: descent 2.4s infinite ease-in-out; }
+@keyframes descent { 50% { transform: translateY(3px); } }
+.exhibit { display: flex; align-items: center; right: var(--gutter); gap: .6rem; }
+.exhibit button svg { width: 18px; height: 18px; stroke-width: 1.55; }
+.exhibit-caption { color: var(--fg-muted); gap: .95rem; margin-right: 1rem; }
+.exhibit-no { color: var(--accent-text); }
+.exhibit-line { height: 1px; width: 2.5rem; background: var(--line-strong); }
+.exhibit-caption > span:last-child { animation: caption .45s ease-out; }
+@keyframes caption { from { opacity: 0; transform: translateY(.45rem); } }
+
+@media (max-width: 1023px) {
+  .masthead nav { display: none; }
+  .hero-intro { max-width: 36ch; }
+  .hero-name { font-size: 8.9vw; }
+  .hero-frame { min-height: max(100svh, 39rem); }
+  .hero-role { gap: .65rem; }
+  .signal { width: 1.5rem; }
+  .hero-actions .btn { padding-inline: 1.15rem; }
+}
+@media (max-width: 767px) {
+  .masthead { gap: 1rem; }
+  .brand svg { width: 47px; }
+  .masthead .btn { padding-inline: 1rem; height: 40px; }
+  .masthead > div { gap: .35rem; }
+  .hero-frame {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 100svh;
+    padding-top: var(--header-h);
+    --foot: 1.25rem;
+  }
+  .sculpture {
+    position: relative;
+    inset: auto;
+    order: -1;
+    flex: 1;
+    margin: -1.5rem calc(-1 * var(--gutter)) -1.75rem;
+    min-height: clamp(19rem, 44svh, 34rem);
+  }
+  .sculpture-live, .sculpture-still {
+    inset: 0;
+    mask-image: linear-gradient(transparent, black 14% 73%, transparent);
+  }
+  .sculpture-still { background-size: auto min(100%, 129.9vw); }
+  .hero::after { background: radial-gradient(ellipse 80% 34% at 62% 28%, #40128042, transparent); }
+  .hero-copy { padding: 0 0 2rem; width: 100%; }
+  .hero-name { font-size: min(16.8vw, 5.65rem); }
+  .hero-intro { max-width: 40ch; margin-top: 1.15rem; font-size: 1rem; }
+  .hero-role { margin-bottom: 1.05rem; font-size: .62rem; letter-spacing: .07em; }
+  .hero-actions { margin-top: 1.4rem; gap: .6rem; }
+  .hero-actions .btn { height: 47px; gap: .6rem; font-size: .875rem; }
+  .hero-actions .btn-primary { gap: 1rem; }
+  .explore { display: none; }
+  .exhibit { position: relative; order: 3; right: auto; bottom: auto; justify-content: flex-end; margin-bottom: var(--foot); }
+  .exhibit-caption { margin-right: auto; font-size: .58rem; gap: .6rem; }
+  .exhibit-line { width: 1.8rem; }
+}
+@media (max-width: 370px) {
+  .hero-actions .btn, .masthead .btn { padding-inline: .8rem; }
+  .hero-actions .btn { gap: .4rem; }
+  .masthead { gap: .6rem; }
+  .exhibit-line { width: .75rem; }
+  .exhibit { gap: .32rem; }
+}

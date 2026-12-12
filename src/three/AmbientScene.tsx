@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { ScrollTrigger } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { supportsWebGL, useSceneSettings } from "./useSceneSettings";
 import type { AmbientHandle } from "./ambient";
 import { SECTION_FORMATIONS, type FormationName } from "./formations";
 
@@ -16,17 +16,6 @@ const OFFSETS: Record<FormationName, number> = {
   converge: 3.1,
 };
 
-function supportsWebGL() {
-  try {
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2");
-    context?.getExtension("WEBGL_lose_context")?.loseContext();
-    return Boolean(context);
-  } catch {
-    return false;
-  }
-}
-
 function cssVar(name: string, fallback: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
@@ -39,14 +28,11 @@ function cssVar(name: string, fallback: string) {
  */
 export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; mobile: boolean; quality: "auto" | "high" | "low" }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const { active, low, motion } = useSceneSettings({ enabled, mobile, quality });
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host || !enabled) return;
-    const narrow = window.matchMedia("(max-width: 767px)").matches;
-    if ((narrow && !mobile) || !supportsWebGL()) return;
-
-    const motion = getMotionLevel();
+    if (!host || !active || !supportsWebGL()) return;
     let handle: AmbientHandle | null = null;
     let disposed = false;
     const cleanups: (() => void)[] = [];
@@ -65,10 +51,6 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       const clusterSizes = Array.from(document.querySelectorAll<HTMLElement>("[data-cluster-size]")).map(
         (el) => Number(el.dataset.clusterSize) || 1,
       );
-      const nav = navigator as Navigator & { deviceMemory?: number };
-      const weak = (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
-      const low = quality === "low" || (quality === "auto" && (narrow || weak));
-
       try {
         const { createAmbient } = await import("./ambient");
         if (disposed) return;
@@ -78,10 +60,10 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
           formationOptions: { clusterSizes },
           count: low ? 2200 : 4200,
           maxDpr: low ? 1.1 : 1.5,
-          animate: motion !== "off",
+          animate: true,
           additive: document.documentElement.dataset.theme !== "light",
           colors: {
-            accent: cssVar("--accent", "#5b8cff"),
+            accent: cssVar("--accent", "#a17aff"),
             muted: cssVar("--scene-high", "#8d919b"),
             head: cssVar("--scene-head", "#f4f1ea"),
           },
@@ -91,6 +73,21 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
         return;
       }
       const scene = handle;
+      document.documentElement.dataset.artifacts = "true";
+      cleanups.push(() => { delete document.documentElement.dataset.artifacts; });
+      const canvas = host.querySelector("canvas");
+      const onLost = () => { delete document.documentElement.dataset.artifacts; scene.setActive(false); };
+      const onRestored = () => {
+        document.documentElement.dataset.artifacts = "true";
+        scene.resize();
+        scene.setActive(!document.hidden);
+      };
+      canvas?.addEventListener("webglcontextlost", onLost);
+      canvas?.addEventListener("webglcontextrestored", onRestored);
+      cleanups.push(() => {
+        canvas?.removeEventListener("webglcontextlost", onLost);
+        canvas?.removeEventListener("webglcontextrestored", onRestored);
+      });
 
       let initialTarget = 0;
       sections.forEach((section, i) => {
@@ -129,7 +126,7 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
         scene.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
       };
       const onPointerLeave = () => scene.setPointer(0, 0);
-      // Hovering a skill card lights up its cluster.
+      // Hovering a discipline lights up its cluster.
       let lastHighlight = -1;
       const onOver = (event: PointerEvent) => {
         const card = (event.target as Element | null)?.closest<HTMLElement>("[data-cluster]");
@@ -168,7 +165,7 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       cleanups.forEach((cleanup) => cleanup());
       handle?.dispose();
     };
-  }, [enabled, mobile, quality]);
+  }, [active, low, motion]);
 
   return <div ref={hostRef} className="ambient-scene" aria-hidden="true" />;
 }

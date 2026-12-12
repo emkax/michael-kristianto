@@ -13,6 +13,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { chapterArtifacts } from "./artifacts";
 import { buildFormation, type FormationName, type FormationOptions } from "./formations";
 
 /*
@@ -148,8 +149,9 @@ export function createAmbient(options: AmbientOptions): AmbientHandle {
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;";
   container.appendChild(canvas);
 
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: options.maxDpr > 1.2, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
+  const art = chapterArtifacts(renderer, animate);
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.1, 40);
   camera.position.set(0, 0, 9.5);
@@ -266,7 +268,8 @@ export function createAmbient(options: AmbientOptions): AmbientHandle {
     const ease = mixProgress * mixProgress * (3 - 2 * mixProgress);
     uniforms.uMix.value = ease;
     uniforms.uTime.value = time;
-    uniforms.uOpacity.value = shownVisibility * (narrow ? 0.58 : 0.85);
+    const fieldStrength = formations[toIndex] === "converge" ? 1 - ease : 1;
+    uniforms.uOpacity.value = shownVisibility * (narrow ? 0.12 : 0.21) * fieldStrength;
     uniforms.uHighlight.value = highlight;
 
     group.position.x = narrow ? 0 : posX;
@@ -276,6 +279,7 @@ export function createAmbient(options: AmbientOptions): AmbientHandle {
     const s = narrow ? 0.8 : 1;
     group.scale.setScalar(s);
     renderer.render(scene, camera);
+    art.draw(time, pointer.sx, pointer.sy);
   }
 
   // ── Loop ──────────────────────────────────────────────────────────────────
@@ -372,6 +376,7 @@ export function createAmbient(options: AmbientOptions): AmbientHandle {
     },
     dispose() {
       setActive(false);
+      art.dispose();
       geometry.dispose();
       material.dispose();
       renderer.dispose();

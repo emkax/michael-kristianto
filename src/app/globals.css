@@ -1,32 +1,24 @@
 @import "tailwindcss";
-
-/* ──────────────────────────────────────────────────────────────────────────
-   Tokens — Obsidian Precision
-   Obsidian      #0A0B0E  page
-   Carbon        #12141A  raised surfaces
-   Alabaster     #EFECE6  primary text (warm white)
-   Pewter Ash    #A39F97  secondary text (WCAG AAA on dark)
-   Seam          9.5% Alabaster hairlines
-   Signal        site.yaml → theme.accent (default #5B8CFF)
-   ────────────────────────────────────────────────────────────────────────── */
+@import "./exhibit.css";
+@import "./chapters.css";
 
 :root,
 [data-theme="dark"] {
-  --bg: #0a0b0e;
-  --bg-raised: #12141a;
-  --bg-sunken: #07080a;
-  --fg: #efece6;
-  --fg-muted: #a39f97;
-  --fg-faint: #67635d;
-  --line: rgb(239 236 230 / 0.095);
-  --line-strong: rgb(239 236 230 / 0.22);
-  --line-sheen: rgb(239 236 230 / 0.16);
+  --bg: #050507;
+  --bg-raised: #101015;
+  --bg-sunken: #08080d;
+  --fg: #f8f8fa;
+  --fg-muted: #aaa9b5;
+  --fg-faint: #898895;
+  --line: rgb(245 244 255 / 0.095);
+  --line-strong: rgb(245 244 255 / 0.22);
+  --line-sheen: rgb(245 244 255 / 0.16);
   --shadow-surface: 0 20px 50px -28px rgb(0 0 0 / 0.65), inset 0 1px 0 var(--line-sheen);
-  --accent: #5b8cff;
+  --accent: #a17aff;
   --accent-text: var(--accent);
-  --accent-ink: #0a0b0e;
-  --scene-high: #8d919b;
-  --scene-head: #f4f1ea;
+  --accent-ink: #050507;
+  --scene-high: #a28bd9;
+  --scene-head: #f6f1ff;
   color-scheme: dark;
 }
 
@@ -65,10 +57,14 @@
 }
 
 :root {
-  --gutter: clamp(1.25rem, 4.2vw, 3.75rem);
+  --gutter: clamp(1.35rem, 6vw, 6.5rem);
   --col-gap: clamp(1rem, 2vw, 2rem);
-  --header-h: 4.5rem;
-  --section-space: clamp(5.5rem, 10.5vw, 10rem);
+  --header-h: clamp(4.5rem, 11svh, 6.5rem);
+  --section-space: clamp(4rem, 7vw, 7rem);
+}
+
+@media (max-width: 767px) {
+  :root { --header-h: 4.5rem; }
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -125,7 +121,7 @@
 
 @utility shell {
   width: 100%;
-  max-width: 1560px;
+  max-width: 1800px;
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -139,7 +135,7 @@
 /* Sections meet without doubling the gap: a full space above each section,
    a shorter one below. Raised stage bands keep full padding on both sides. */
 @utility section-space {
-  padding-top: var(--section-space);
+  padding-top: calc(var(--section-space) * .33);
   padding-bottom: calc(var(--section-space) * 0.45);
 }
 
@@ -147,7 +143,7 @@
 
 @utility t-display {
   font-size: clamp(3.1rem, min(10.2vw, 16svh), 12rem);
-  line-height: 0.86;
+  line-height: 0.94;
   letter-spacing: -0.048em;
   font-weight: 540;
   font-variation-settings: "wdth" 116;
@@ -159,19 +155,19 @@
 }
 
 @utility t-title {
-  font-size: clamp(2.75rem, 7.4vw, 7.25rem);
+  font-size: clamp(2.75rem, 6vw, 6.5rem);
   line-height: 0.9;
   letter-spacing: -0.045em;
   font-weight: 500;
-  font-variation-settings: "wdth" 112;
+  font-variation-settings: "wdth" 100;
 }
 
 @utility t-heading {
-  font-size: clamp(2.1rem, 4.6vw, 4.5rem);
+  font-size: clamp(2.1rem, 3.6vw, 4rem);
   line-height: 0.94;
   letter-spacing: -0.035em;
   font-weight: 500;
-  font-variation-settings: "wdth" 108;
+  font-variation-settings: "wdth" 100;
 }
 
 @utility t-lead {
@@ -324,30 +320,23 @@
   }
 }
 
-/* ── Hero ─────────────────────────────────────────────────────────────────── */
-
-.hero-scene {
+/* Loss landscape */
+.loss-field {
+  position: relative;
+  height: clamp(18rem, 32vw, 32rem);
+  isolation: isolate;
+  background: radial-gradient(ellipse 65% 44% at 50% 50%, #571fa930, transparent);
+}
+.training-scene {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
-}
-
-@media (min-width: 1024px) {
-  .hero-scene {
-    -webkit-mask-image:
-      linear-gradient(to bottom, black 70%, transparent 100%), linear-gradient(to right, rgb(0 0 0 / 0.25) 0%, black 32%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to bottom, black 70%, transparent 100%), linear-gradient(to right, rgb(0 0 0 / 0.25) 0%, black 32%);
-    mask-composite: intersect;
-  }
+  mask-image: radial-gradient(ellipse 67% 61%, black 55%, transparent);
 }
 
 /* Static stand-in (LandscapeFallback): shown before WebGL is ready, and
    instead of it when the 3D scene is disabled or unsupported. */
-.hero-fallback {
+.training-fallback {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -355,11 +344,11 @@
   transition: opacity 1.6s ease;
 }
 
-[data-scene="ready"] .hero-fallback {
+[data-scene="ready"] .training-fallback {
   opacity: 0;
 }
 
-.hero-readout {
+.training-readout {
   position: absolute;
   top: 0;
   left: 0;
@@ -369,11 +358,11 @@
   will-change: transform;
 }
 
-.hero-readout[data-visible="true"] {
+.training-readout[data-visible="true"] {
   opacity: 1;
 }
 
-.hero-readout-card {
+.training-readout-card {
   background: color-mix(in oklab, var(--bg-raised) 76%, transparent);
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -426,40 +415,6 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-
-.scroll-cue {
-  position: relative;
-  width: 1px;
-  height: 3.25rem;
-  background: var(--line-strong);
-  overflow: hidden;
-}
-
-.scroll-cue::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--fg);
-  transform: translateY(-100%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .scroll-cue::after {
-    animation: cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite 1.6s;
-  }
-}
-
-@keyframes cue {
-  0% {
-    transform: translateY(-100%);
-  }
-  55% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(100%);
   }
 }
 
@@ -523,26 +478,23 @@
   transition: color 0.3s ease;
 }
 
-.nav-link::after {
+.nav-link::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -0.35rem;
-  height: 1px;
+  inset: 50% auto auto -14px;
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
   background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease-out-expo);
+  box-shadow: 0 0 12px var(--accent);
+  transform: translateY(-50%) scale(0);
+  transition: transform .4s var(--ease-out-expo);
 }
-
-.nav-link:hover,
-.nav-link[aria-current="true"] {
+.nav-link:hover, .nav-link[aria-current="true"] {
   color: var(--fg);
 }
-
-.nav-link[aria-current="true"]::after {
-  transform: scaleX(1);
+.nav-link[aria-current="true"]::before {
+  transform: translateY(-50%) scale(1);
 }
 
 .mobile-menu {
@@ -596,7 +548,6 @@
 
 @media (min-width: 768px) {
   .case-media[data-interactive="true"] {
-    aspect-ratio: 16 / 10;
     min-height: 26rem;
   }
 }
@@ -814,12 +765,25 @@
   color: var(--accent-text);
 }
 
-.skill-group {
-  transition: opacity 0.5s ease;
+.category-choice:not([hidden]) {
+  display: flex;
+  width: 100%;
+  gap: 1rem;
+  padding-block: 1rem;
+  align-items: center;
+  color: var(--fg-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: color .3s, padding .45s var(--ease-out-expo);
 }
-
-.skill-group[data-dimmed="true"] {
-  opacity: 0.16;
+.category-choice svg { opacity: 0; }
+.category-choice:is([aria-pressed="true"], :hover) {
+  color: var(--fg);
+  padding-left: .6rem;
+}
+.category-choice[aria-pressed="true"] :is(svg, span) {
+  opacity: 1;
+  color: var(--accent-text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -862,19 +826,6 @@
 
 /* ── Texture and depth ────────────────────────────────────────────────────── */
 
-/* A faint pool of accent light behind the hero landscape. */
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 32% 31% at 76% 47%, color-mix(in oklab, var(--accent) 17%, transparent), transparent 78%),
-    radial-gradient(ellipse 54% 49% at 73% 31%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 81%),
-    radial-gradient(ellipse 65% 55% at 18% 96%, color-mix(in oklab, var(--fg) 4%, transparent), transparent 72%);
-}
-
 /* Fixed WebGL point cloud behind sections below the hero. */
 .ambient-scene {
   position: fixed;
@@ -894,7 +845,7 @@
 /* Raised bands that alternate with the page background. */
 .stage {
   position: relative;
-  background: color-mix(in oklab, var(--bg-raised) 76%, transparent);
+  background: color-mix(in oklab, var(--bg-raised) 22%, transparent);
   border-block: 1px solid var(--line);
   padding-bottom: var(--section-space);
 }
@@ -1017,13 +968,13 @@
   letter-spacing: -0.035em;
   font-weight: 420;
   font-variation-settings: "wdth" 110;
-  color: color-mix(in oklab, var(--fg) 22%, transparent);
+  color: color-mix(in oklab, var(--fg) 42%, transparent);
   white-space: nowrap;
 }
 
 .marquee-outline {
   color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklab, var(--fg) 24%, transparent);
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--fg) 46%, transparent);
 }
 
 .marquee-mark {
@@ -1121,16 +1072,6 @@
   opacity: 0.9;
 }
 
-/* ── Hero details ─────────────────────────────────────────────────────────── */
-
-.btn .btn-arrow-down {
-  transition: transform 0.5s var(--ease-out-expo);
-}
-
-.btn:hover .btn-arrow-down {
-  transform: translateY(3px);
-}
-
 /* ── Projects ─────────────────────────────────────────────────────────────── */
 
 .case-media {
@@ -1196,34 +1137,6 @@
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
-/* ── About: process ───────────────────────────────────────────────────────── */
-
-.process-packet {
-  transition: transform 0.9s var(--ease-out-expo);
-}
-
-.process-node circle,
-.process-node text {
-  transition:
-    fill 0.5s ease,
-    stroke 0.5s ease;
-}
-
-.process-step h4 {
-  color: var(--fg-muted);
-  transition: color 0.5s ease;
-}
-
-.process-step[data-active="true"] h4 {
-  color: var(--fg);
-}
-
-@media (max-width: 767px) {
-  .process-step h4 {
-    color: var(--fg);
-  }
-}
-
 /* ── Experience & Recognition: smooth accordions ──────────────────────────── */
 
 .focus-area,
@@ -1243,24 +1156,6 @@
 .focus-area[open]::details-content,
 .smooth-details[open]::details-content {
   block-size: auto;
-}
-
-/* ── Expertise: cards ─────────────────────────────────────────────────────── */
-
-.skill-card {
-  transition:
-    opacity 0.5s ease,
-    border-color 0.4s ease;
-}
-
-.skill-card[data-dimmed="true"] {
-  opacity: 0.18;
-}
-
-@media (min-width: 1280px) {
-  .skill-card-primary .skill {
-    font-variation-settings: "wdth" 108;
-  }
 }
 
 /* ── Journey ──────────────────────────────────────────────────────────────── */

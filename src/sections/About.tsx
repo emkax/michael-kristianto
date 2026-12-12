@@ -1,5 +1,6 @@
-import { ArrowUpRight, BookOpen, Camera, Code, Cpu, FlaskConical, Globe, Trophy, Users, type LucideIcon } from "lucide-react";
-import { ProcessDiagram } from "@/components/ProcessDiagram";
+import { ArrowUpRight, BookOpen, Camera, Code, Plus, Cpu, FlaskConical, Globe, Trophy, Users, type LucideIcon } from "lucide-react";
+import { TrainingScene } from "@/three/TrainingScene";
+import { LandscapeFallback } from "@/three/LandscapeFallback";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { InterestIcon } from "@/content/schema";
 import type { SectionView, SiteView } from "@/content/view";
@@ -20,19 +21,19 @@ const countable = (value: string) => /^\d[\d,]*(\.\d+)?$/.test(value);
 
 export function About({ view, section }: { view: SiteView; section: SectionView }) {
   const { about } = view.profile;
-  const stages = about.principles.map((principle, index) => principle.stage ?? `Step ${index + 1}`);
+  const { three } = view.site;
 
   return (
     <section id="about" aria-labelledby="about-title" className="section-space shell">
       <SectionHeading section={section} />
 
       {about.lead && (
-        <p className="t-lead mt-16 max-w-[26ch] md:mt-24 md:max-w-[30ch]" data-reveal="lines">
+        <p className="t-lead rule-top max-w-[38ch] pt-10" data-reveal="lines">
           {about.lead}
         </p>
       )}
 
-      <div className="grid-12 mt-14 gap-y-12 md:mt-20">
+      <div className="grid-12 mt-10 gap-y-12">
         <div className="col-span-12 flex flex-col gap-6 md:col-span-7 lg:col-span-6" data-reveal="stagger">
           {about.paragraphs.map((paragraph, index) => (
             <p key={index} className={`measure ${index === 1 ? "text-fg" : "text-muted"}`}>
@@ -54,11 +55,11 @@ export function About({ view, section }: { view: SiteView; section: SectionView 
       </div>
 
       {about.numbers.length > 0 && (
-        <dl className="mt-24 grid grid-cols-2 gap-x-[var(--col-gap)] gap-y-10 md:mt-32 lg:grid-cols-4" data-reveal="stagger">
+        <dl className="mt-16 grid grid-cols-2 gap-x-[var(--col-gap)] gap-y-10 md:mt-20 lg:grid-cols-4" data-reveal="stagger">
           {about.numbers.map((item) => (
             <div key={item.label} className="rule-top flex flex-col gap-3 pt-5">
               <dt className="t-small order-2 max-w-[24ch] text-muted">{item.label}</dt>
-              <dd className="order-1 text-[clamp(2.4rem,5vw,4.5rem)] leading-none font-[500] tracking-[-0.045em] [font-variation-settings:'wdth'_112]">
+              <dd className="order-1 text-[clamp(1.9rem,4vw,4.25rem)] leading-none font-[500] tracking-[-0.045em] [font-variation-settings:'wdth'_112]">
                 {countable(item.value) ? (
                   <>
                     <span aria-hidden="true" data-count={item.value}>
@@ -76,43 +77,35 @@ export function About({ view, section }: { view: SiteView; section: SectionView 
       )}
 
       {about.principles.length > 0 && (
-        <div className="grid-12 mt-28 gap-y-10 md:mt-40">
-          <div className="col-span-12 md:col-span-5 lg:col-span-4">
-            <div className="md:sticky md:top-[calc(var(--header-h)+3rem)]">
-              <h3 className="t-heading">How I work</h3>
-              <p className="t-small mt-4 max-w-[34ch] text-muted">
-                The same four steps show up in most of my projects, from where the data comes from to what the model is allowed to
-                say.
-              </p>
-              <div className="mt-10 hidden md:block">
-                <ProcessDiagram stages={stages} />
-              </div>
+        <div className="training grid-12 mt-24 items-center gap-y-8">
+          <div className="col-span-12 lg:col-span-5">
+            <h3 className="t-heading mb-8" data-reveal="lines">How I work</h3>
+            <div className="rule-bottom">
+              {about.principles.map((principle, index) => (
+                <details className="smooth-details group rule-top" name="principles" key={principle.title} open={index === 0}>
+                  <summary className="flex cursor-pointer list-none items-center gap-4 py-5 [&::-webkit-details-marker]:hidden">
+                    <span className="t-data text-accent-text">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="text-lg leading-tight tracking-tight">{principle.title}</span>
+                    <Plus className="ml-auto size-5 shrink-0 transition-transform group-open:rotate-45" aria-hidden="true" />
+                  </summary>
+                  <p className="t-small max-w-[52ch] pb-6 pl-8 text-muted">{principle.body}</p>
+                </details>
+              ))}
             </div>
           </div>
-
-          <ol className="col-span-12 md:col-span-7 md:col-start-6 lg:col-span-7 lg:col-start-6">
-            {about.principles.map((principle, index) => (
-              <li
-                key={principle.title}
-                data-process-step={index}
-                className="process-step rule-top grid grid-cols-[3rem_1fr] gap-x-4 py-8 md:min-h-[38svh] md:py-10"
-              >
-                <span className="t-data pt-2 text-muted">{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <p className="t-small text-accent-text">{stages[index]}</p>
-                  <h4 className="mt-2 text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-[500] tracking-[-0.025em] [font-variation-settings:'wdth'_106]">
-                    {principle.title}
-                  </h4>
-                  <p className="measure mt-4 text-muted">{principle.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <figure className="col-span-12 lg:col-span-7 lg:pl-8">
+            <div className="loss-field" data-loss>
+              <TrainingScene {...three} fallback={<LandscapeFallback />} />
+            </div>
+            <figcaption className="eyebrow mt-4 justify-center">
+              <span className="live-dot" aria-hidden="true" /> Gradient descent
+            </figcaption>
+          </figure>
         </div>
       )}
 
       {about.interests.length > 0 && (
-        <div className="mt-24 md:mt-36">
+        <div className="mt-24">
           <h3 className="t-sub mb-8 text-muted">Outside the models</h3>
           <ul className="grid grid-cols-1 gap-[var(--col-gap)] md:grid-cols-3" data-reveal="stagger">
             {about.interests.map((interest) => {

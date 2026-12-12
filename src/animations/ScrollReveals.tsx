@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { gsap, ScrollTrigger, SplitText, useGSAP } from "./gsap";
-import { getMotionLevel } from "./motion";
+import { useMotionLevel } from "./motion";
 
 /*
  * One component wires every scroll-driven animation on the page, so the
@@ -20,8 +21,24 @@ import { getMotionLevel } from "./motion";
  * content stays in the accessibility tree.
  */
 export function ScrollReveals() {
+  const level = useMotionLevel();
+  // Expanding an accordion changes all subsequent scroll positions.
+  useEffect(() => {
+    const main = document.querySelector("main");
+    if (!main || level === "off") return;
+    let timer = 0;
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 140);
+    });
+    observer.observe(main);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [level]);
+
   useGSAP(() => {
-    const level = getMotionLevel();
     if (level === "off") return;
     const full = level === "full";
     let disposed = false;
@@ -99,7 +116,9 @@ export function ScrollReveals() {
     }
 
     // Plain numbers count up from zero, keeping their decimals and separators.
-    pending<HTMLElement>("[data-count]").forEach((el) => {
+    const counters = pending<HTMLElement>("[data-count]");
+    const restoreCounters = () => counters.forEach((el) => { el.textContent = el.dataset.count ?? ""; });
+    counters.forEach((el) => {
       const raw = el.dataset.count ?? "";
       const target = Number(raw.replace(/,/g, ""));
       if (!Number.isFinite(target)) return;
@@ -161,6 +180,7 @@ export function ScrollReveals() {
     if (!full) {
       return () => {
         disposed = true;
+        restoreCounters();
       };
     }
 
@@ -200,11 +220,12 @@ export function ScrollReveals() {
 
     return () => {
       disposed = true;
+      restoreCounters();
       mediaCleanups.forEach((cleanup) => cleanup());
       splits.forEach((split) => split.revert());
       mm.revert();
     };
-  });
+  }, { dependencies: [level], revertOnUpdate: true });
 
   return null;
 }

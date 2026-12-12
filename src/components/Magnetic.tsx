@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { useMotionLevel } from "@/animations/motion";
 
 /**
  * Pulls its child a little toward the cursor. Reserved for the one primary
@@ -11,10 +11,11 @@ import { getMotionLevel } from "@/animations/motion";
 export function Magnetic({ children, strength = 0.28 }: { children: React.ReactNode; strength?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
 
+  const motion = useMotionLevel();
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || getMotionLevel() !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      if (!el || motion !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
       const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
       const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
 
@@ -33,7 +34,7 @@ export function Magnetic({ children, strength = 0.28 }: { children: React.ReactN
         el.removeEventListener("pointerleave", onLeave);
       };
     },
-    { scope: ref },
+    { scope: ref, dependencies: [motion, strength], revertOnUpdate: true },
   );
 
   return (

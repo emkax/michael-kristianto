@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { useMotionLevel } from "@/animations/motion";
 
 /**
  * A band of large type between two sections. It drifts on its own, speeds up
@@ -14,12 +14,12 @@ export function Marquee({ items, reverse = false }: { items: string[]; reverse?:
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
+  const motion = useMotionLevel();
   useGSAP(
     () => {
       const root = rootRef.current;
       const track = trackRef.current;
       if (!root || !track) return;
-      const motion = getMotionLevel();
       if (motion === "off") return;
 
       const base = reverse ? -1 : 1;
@@ -56,7 +56,7 @@ export function Marquee({ items, reverse = false }: { items: string[]; reverse?:
         loop.kill();
       };
     },
-    { scope: rootRef, dependencies: [items, reverse] },
+    { scope: rootRef, dependencies: [items, reverse, motion], revertOnUpdate: true },
   );
 
   const group = (copy: number) => (

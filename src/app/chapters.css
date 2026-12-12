@@ -1,0 +1,137 @@
+main { counter-reset: chapter; }
+main > section:not(#top) { counter-increment: chapter; }
+.chapter {
+  display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+  align-items: center;
+}
+.chapter-copy {
+  position: relative;
+  padding-block: clamp(2rem, 5vw, 5rem);
+  z-index: 1;
+}
+.chapter-index, .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  font: 440 .66rem/1.6 var(--font-mono);
+  letter-spacing: .09em;
+  font-variation-settings: "wdth" 87.5;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+.chapter-index { margin-bottom: 1.65rem; color: var(--accent-text); }
+.chapter-index::before {
+  content: "[" counter(chapter, decimal-leading-zero) "]";
+}
+.chapter-index::after {
+  content: "";
+  background: linear-gradient(90deg, var(--accent), transparent);
+  width: 6rem;
+  height: 1px;
+}
+.chapter-intro {
+  margin-top: 1.55rem;
+  color: var(--fg-muted);
+  line-height: 1.55;
+  font-size: clamp(.96rem, 1.2vw, 1.18rem);
+  max-width: 44ch;
+}
+.artifact {
+  position: relative;
+  height: clamp(19rem, 26vw, 30rem);
+  pointer-events: none;
+}
+.artifact::before {
+  content: "";
+  position: absolute;
+  inset: -8% 0;
+  background: radial-gradient(closest-side, rgb(93 28 202 / .11), transparent);
+  mix-blend-mode: screen;
+}
+.case { padding-block: clamp(2.5rem, 5vw, 5.5rem); }
+.case-title, .case-brief { grid-column: 1 / 6; }
+.case-title { grid-row: 1; margin-bottom: 1.5rem; align-self: end; }
+.case-title h3 { max-width: 17ch; line-height: 1.03; margin-top: 1.45rem; letter-spacing: -.046em; }
+.case-brief { grid-row: 2; align-self: start; }
+.case-brief .t-metric { font-size: clamp(1.15rem, 2vw, 2rem); }
+.case-demo { grid-column: 7 / -1; grid-row: 1 / 3; align-self: center; min-width: 0; }
+.case[data-flip="true"] :is(.case-title, .case-brief) { grid-column: 8 / -1; }
+.case[data-flip="true"] .case-demo { grid-column: 1 / 7; }
+.case-panel { margin-top: 2rem; }
+.case-toggle {
+  padding-right: 1.12rem;
+  color: var(--accent-text);
+}
+.case-toggle:hover { color: var(--fg); }
+.case-toggle:hover > span:first-child { border-color: var(--accent); }
+.case .case-media { border-radius: 14px; }
+.case .case-media[data-interactive] { min-height: auto; }
+.case-media .viz-canvas { gap: clamp(1.2rem, 2vw, 2.6rem); }
+.case .case-media:hover { box-shadow: 0 20px 56px -30px rgb(90 43 187 / .3); }
+.case .case-media:has(.compare-divider), .case .case-media:has(.loupe-lens) { aspect-ratio: 16 / 9; }
+.case-media:has(.compare-divider) .case-media-zoom { transform: none !important; }
+.eyebrow { gap: .8rem; }
+@media (max-width: 370px) {
+  .detectors .chip { padding-inline: .42rem; }
+}
+
+@media (max-width: 1199px) {
+  .case-title, .case-brief, .case[data-flip="true"] :is(.case-title, .case-brief) { grid-column: 1 / 6; }
+  .case-demo, .case[data-flip="true"] .case-demo { grid-column: 6 / -1; }
+}
+@media (max-width: 1019px) {
+  .case { display: flex; flex-direction: column; }
+  .case-title, .case-brief, .case-demo { align-self: stretch; }
+  .case-title h3 { max-width: 100%; }
+  .case-brief { margin-top: 1.6rem; }
+  .case-brief .t-metric { font-size: 1.6rem; }
+}
+@media (max-width: 767px) {
+  .chapter { display: flex; flex-direction: column-reverse; align-items: stretch; }
+  .chapter-copy { padding-block: .75rem 2rem; }
+  .chapter-intro { margin-top: 1rem; }
+  .artifact { height: 11rem; margin-block: .5rem 0; }
+  .chapter-index { margin-bottom: 1rem; }
+  .chapter .t-title { font-size: clamp(2.15rem, 10.5vw, 4.65rem); }
+  .eyebrow { font-size: .59rem; }
+  .case-title h3 { margin-top: 1.1rem; }
+  .case-brief .t-metric { font-size: 1.3rem; }
+}
+/* Final particle orbit */
+.contact {
+  padding-block: 1rem clamp(4rem, 7vw, 8rem);
+  overflow: clip;
+}
+.contact .artifact {
+  --still: url("/scenes/contact.webp");
+  width: min(100%, 69rem);
+  height: clamp(10rem, 28vw, 25rem);
+  margin: 0 auto;
+  mask-image: radial-gradient(ellipse 54% 50%, black 65%, transparent);
+}
+.contact h2 {
+  margin-top: clamp(-5.5rem, -6vw, -2rem);
+  font-size: clamp(4.4rem, 11vw, 13rem);
+  font-weight: 530;
+  letter-spacing: -.065em;
+  line-height: 1.02;
+}
+.contact-address {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  max-width: 100%;
+  font-size: clamp(.95rem, 3.15vw, 2.65rem);
+  font-weight: 460;
+  letter-spacing: -.035em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .contact-address { font-size: 5.35vw; }
+  .contact .artifact { height: 42vw; }
+}
+html:not([data-artifacts]) .artifact {
+  background: var(--still) center / contain no-repeat;
+}

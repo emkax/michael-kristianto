@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/animations/gsap";
-import { getMotionLevel } from "@/animations/motion";
+import { useMotionLevel } from "@/animations/motion";
 
 const INTERACTIVE = 'a, button, summary, [role="tab"], [role="button"], label';
 
@@ -14,10 +14,11 @@ const INTERACTIVE = 'a, button, summary, [role="tab"], [role="button"], label';
 export function CursorRing() {
   const ref = useRef<HTMLDivElement>(null);
 
+  const motion = useMotionLevel();
   useEffect(() => {
     const ring = ref.current;
     if (!ring) return;
-    if (getMotionLevel() !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (motion !== "full" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
     const x = gsap.quickTo(ring, "x", { duration: 0.36, ease: "power3.out" });
     const y = gsap.quickTo(ring, "y", { duration: 0.36, ease: "power3.out" });
@@ -52,7 +53,7 @@ export function CursorRing() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
     };
-  }, []);
+  }, [motion]);
 
   return (
     <div ref={ref} className="cursor-ring" data-state="hidden" aria-hidden="true">

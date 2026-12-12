@@ -177,10 +177,18 @@ export function Experience({ view, section }: { view: SiteView; section: Section
   const { experiences, education, today } = view;
   return (
     <section id="experience" aria-labelledby="experience-title" className="section-space shell">
-      <SectionHeading section={section} />
+      <SectionHeading section={section} aside={
+        <div className="mt-5 flex gap-6">
+          {[view.sectionMap.journey, view.sectionMap.recognition].map((item) => item && (
+            <a key={item.id} className="link-line flex items-center gap-1 text-sm" href={`#${item.id}`}>
+              {item.label} <ArrowUpRight className="size-4 rotate-90 text-accent" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      } />
 
       {experiences.length > 0 && (
-        <div className="mt-16 md:mt-24">
+        <div className="mt-4">
           <h3 className="t-small mb-6 text-muted">Work</h3>
           <ol className="flex flex-col gap-[var(--col-gap)]">
             {experiences.map((entry) => (

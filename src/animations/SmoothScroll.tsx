@@ -3,7 +3,7 @@
 import Lenis from "lenis";
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "./gsap";
-import { getMotionLevel } from "./motion";
+import { getMotionLevel, useMotionLevel } from "./motion";
 
 let instance: Lenis | null = null;
 
@@ -17,8 +17,8 @@ export function scrollToTarget(target: HTMLElement | "top", onDone?: () => void)
   const offset = target === "top" ? 0 : -(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 88);
   if (instance) {
     instance.scrollTo(target === "top" ? 0 : target, {
-      offset,
-      duration: 1.35,
+      // Lenis includes the root scroll-padding and target scroll-margin.
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       onComplete: () => onDone?.(),
     });
@@ -36,8 +36,9 @@ export function scrollToTarget(target: HTMLElement | "top", onDone?: () => void)
  * never drift apart. Off for reduced motion and when motion is "off".
  */
 export function SmoothScroll() {
+  const motion = useMotionLevel();
   useEffect(() => {
-    if (getMotionLevel() === "off") return;
+    if (motion === "off") return;
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.95, smoothWheel: true, syncTouch: false });
     instance = lenis;
     document.documentElement.dataset.lenis = "on";
@@ -71,7 +72,7 @@ export function SmoothScroll() {
       lenis.destroy();
       instance = null;
     };
-  }, []);
+  }, [motion]);
 
   return null;
 }

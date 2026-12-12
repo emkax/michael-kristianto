@@ -49,7 +49,7 @@ export function Journey({ view, section }: { view: SiteView; section: SectionVie
       <div className="shell">
         <SectionHeading section={section} />
 
-        <div className="grid-12 mt-14 gap-y-8 md:mt-24">
+        <div className="grid-12 mt-5 gap-y-8">
           <div className="col-span-12 md:col-span-5">
             <div className="journey-sticky sticky top-[var(--header-h)] z-10 -mx-[var(--gutter)] px-[var(--gutter)] py-3 md:top-[calc(var(--header-h)+2rem)] md:mx-0 md:px-0 md:py-0">
               <JourneyYear years={journey.map((year) => year.year)} count={count} />

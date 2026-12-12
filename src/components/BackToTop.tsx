@@ -6,7 +6,10 @@ import { scrollToTarget } from "@/animations/SmoothScroll";
 export function BackToTop() {
   const onClick = () => {
     // Move focus with the scroll so keyboard users land at the start.
-    scrollToTarget("top", () => document.getElementById("top")?.focus({ preventScroll: true }));
+    scrollToTarget("top", () => {
+      history.replaceState(null, "", "#top");
+      document.getElementById("top")?.focus({ preventScroll: true });
+    });
   };
 
   return (

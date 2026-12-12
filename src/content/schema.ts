@@ -23,7 +23,7 @@ export const idSchema = z
 
 export const hexColorSchema = z
   .string()
-  .regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour, e.g. "#5B8CFF"');
+  .regex(/^#[0-9a-fA-F]{6}$/, 'Use a 6-digit hex colour, e.g. "#A17AFF"');
 
 export const yearMonthSchema = z
   .string()
@@ -109,7 +109,7 @@ export const siteSchema = z.strictObject({
   theme: z
     .strictObject({
       mode: z.enum(["dark", "light"]).default("dark"),
-      accent: hexColorSchema.default("#5B8CFF"),
+      accent: hexColorSchema.default("#A17AFF"),
     })
     .prefault({}),
   motion: z
@@ -150,7 +150,7 @@ export const siteSchema = z.strictObject({
     .prefault({}),
   hero: z
     .strictObject({
-      headline: z.array(text).min(1, "Add at least one headline line").default(["Hello."]),
+      headline: z.array(text).min(1, "Add at least one headline line").optional(),
       /** A line under the headline whose last words cycle through examples. */
       rotating: z
         .strictObject({

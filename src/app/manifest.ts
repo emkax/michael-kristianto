@@ -3,7 +3,7 @@ import { getSiteView } from "@/content";
 
 export default function manifest(): MetadataRoute.Manifest {
   const { site, profile } = getSiteView();
-  const bg = site.theme.mode === "light" ? "#eceef1" : "#0a0b0e";
+  const bg = site.theme.mode === "light" ? "#eceef1" : "#050507";
 
   return {
     name: site.meta.title,

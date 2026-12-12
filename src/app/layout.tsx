@@ -79,7 +79,7 @@ export function generateMetadata(): Metadata {
 export function generateViewport(): Viewport {
   const { site } = getSiteView();
   return {
-    themeColor: site.theme.mode === "light" ? "#eceef1" : "#0a0b0e",
+    themeColor: site.theme.mode === "light" ? "#eceef1" : "#050507",
     colorScheme: site.theme.mode,
     width: "device-width",
     initialScale: 1,

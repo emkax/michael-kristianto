@@ -81,9 +81,10 @@ function CasePanel({ project, panelId }: { project: Project; panelId: string }) 
             {project.problem && <p className="t-small mt-4 text-muted">{project.problem}</p>}
           </Block>
         )}
-        {project.contribution && (
+        {(project.contribution || project.role) && (
           <Block title="My contribution" className="col-span-12 md:col-span-6 lg:col-span-4">
-            <p className="t-small">{project.contribution}</p>
+            {project.role && <p className="mb-3 text-base text-fg">{project.role}</p>}
+            {project.contribution && <p className="t-small text-muted">{project.contribution}</p>}
           </Block>
         )}
         {project.challenges.length > 0 && (
@@ -163,24 +164,15 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
   const images = mediaFor(project);
 
   return (
-    <article id={projectAnchor(project.id)} aria-labelledby={`${project.id}-title`} className="case grid-12 gap-y-8 rule-top pt-6 md:gap-y-12 md:pt-8">
-      <div className="col-span-12 flex flex-wrap items-baseline gap-x-4 gap-y-1 md:col-span-3 md:flex-col" data-reveal="fade">
-        <p className="t-small text-fg">{project.category}</p>
-        {meta.map((item) => (
-          <p key={item} className="t-small text-muted">
-            {item}
-          </p>
-        ))}
+    <article id={projectAnchor(project.id)} aria-labelledby={`${project.id}-title`} className="case grid-12 rule-top" data-flip={flip}>
+      <div className="case-title">
+        <p className="eyebrow" data-reveal="fade">
+          <span className="text-accent-text">{String(index + 1).padStart(2, "0")}</span> / {project.category}
+        </p>
+        <h3 id={`${project.id}-title`} className="t-heading" data-reveal="lines">{project.title}</h3>
+        <p className="t-small mt-3 text-muted">{[project.subtitle, ...meta].filter(Boolean).join(" · ")}</p>
       </div>
-
-      <div className="col-span-12 md:col-span-9">
-        <h3 id={`${project.id}-title`} className="t-heading max-w-[18ch]" data-reveal="lines">
-          {project.title}
-        </h3>
-        {project.subtitle && <p className="t-small mt-3 text-muted">{project.subtitle}</p>}
-      </div>
-
-      <div className={`col-span-12 md:row-start-2 md:col-span-7 ${flip ? "md:col-start-6" : "md:col-start-1"}`}>
+      <div className="case-demo">
         <ProjectMedia
           images={images}
           panelId={hasDetails ? panelId : undefined}
@@ -188,18 +180,8 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
         />
       </div>
 
-      <div
-        className={`col-span-12 flex flex-col gap-8 md:row-start-2 md:col-span-4 ${flip ? "md:col-start-1" : "md:col-start-9"}`}
-        data-reveal="stagger"
-      >
-        <p className="text-lg leading-snug [font-variation-settings:'wdth'_102]">{project.description}</p>
-
-        {project.role && (
-          <p className="t-small flex flex-col gap-1">
-            <span className="text-muted">My role</span>
-            <span>{project.role}</span>
-          </p>
-        )}
+      <div className="case-brief flex flex-col gap-6" data-reveal="stagger">
+        <p className="text-base leading-relaxed">{project.description}</p>
 
         {project.metrics.length > 0 && (
           // Long values ("5.44 → 2.84 MB") need a full row; keep the whole list in one rhythm.
@@ -213,8 +195,10 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
           </dl>
         )}
 
-        <ProjectLinks project={project} />
-        {hasDetails && <CaseToggle target={panelId} title={project.title} />}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          {hasDetails && <CaseToggle target={panelId} title={project.title} />}
+          <ProjectLinks project={project} />
+        </div>
       </div>
 
       {hasDetails && <CasePanel project={project} panelId={panelId} />}
@@ -224,7 +208,7 @@ function CaseStudy({ project, index }: { project: Project; index: number }) {
 
 function Archive({ title, projects }: { title: string; projects: Project[] }) {
   return (
-    <div className="mt-28 md:mt-40">
+    <div className="mt-10 md:mt-16">
       <div className="mb-6 flex items-baseline justify-between gap-4" data-reveal="fade">
         <h3 className="t-sub">{title}</h3>
         <p className="t-data text-muted">
@@ -283,7 +267,7 @@ export function Work({ view, section }: { view: SiteView; section: SectionView }
   return (
     <section id="work" aria-labelledby="work-title" className="section-space shell">
       <SectionHeading section={section} />
-      <div className="mt-20 flex flex-col gap-28 md:mt-28 md:gap-44">
+      <div className="flex flex-col">
         {featuredProjects.map((project, index) => (
           <CaseStudy key={project.id} project={project} index={index} />
         ))}

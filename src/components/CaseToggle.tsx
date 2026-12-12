@@ -68,12 +68,12 @@ export function CaseToggle({ target, title }: { target: string; title: string })
       onClick={toggle}
       aria-expanded={open}
       aria-controls={target}
-      className="group inline-flex cursor-pointer items-center gap-3 text-[0.9375rem] font-medium"
+      className="group case-toggle inline-flex cursor-pointer items-center gap-2 text-[0.9375rem] font-medium"
     >
       <span className="flex size-8 items-center justify-center rounded-full border border-line-strong transition-colors duration-300 group-hover:border-fg">
         {open ? <Minus className="size-3.5" aria-hidden="true" /> : <Plus className="size-3.5" aria-hidden="true" />}
       </span>
-      {open ? "Close case study" : "Read the case study"}
+      {open ? "Close case study" : "Case study"}
       <span className="sr-only"> for {title}</span>
     </button>
   );

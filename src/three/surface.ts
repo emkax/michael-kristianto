@@ -86,7 +86,7 @@ export const MAX_SPEED = 0.06;
 
 /**
  * Runs one optimiser from (x, z) on a frozen surface and returns the visited
- * points (x, z pairs). Used by the static hero fallback and the OG image.
+ * points (x, z pairs). Used by the static training landscape.
  */
 export function descend(x: number, z: number, state: FieldState, maxSteps = 900, every = 3): [number, number][] {
   const g: [number, number] = [0, 0];

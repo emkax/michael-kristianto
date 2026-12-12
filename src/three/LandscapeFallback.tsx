@@ -1,7 +1,7 @@
 import { EXTENT_X, EXTENT_Z, createFieldState, descend, heightAt, updateWells } from "./surface";
 
 /*
- * Static version of the hero landscape, rendered on the server as SVG.
+ * Static version of the loss landscape, rendered on the server as SVG.
  * It is on screen before WebGL starts, and stays when the 3D scene is
  * disabled, unsupported or turned off on phones. It samples the same
  * surface and runs the same optimiser as the WebGL scene, projected through
@@ -17,7 +17,7 @@ type Vec3 = [number, number, number];
 
 /**
  * Optimiser start points (surface x, z). Found by search so each path
- * descends into a different minimum inside the open right half of the hero.
+ * descends into a different minimum inside the field.
  */
 const TRAIL_STARTS: [number, number][] = [
   [1.5, 0.5],
@@ -38,7 +38,7 @@ function buildScene(starts: [number, number][] = TRAIL_STARTS) {
   const offset: Vec3 = [2.6, 0, 0];
   const rotation = -0.22;
   const eye: Vec3 = [0, 4.7, 8.8];
-  const target: Vec3 = [1.5, -1.7, 0.3];
+  const target: Vec3 = [1.5, -.5, 0.3];
   const fov = (34 * Math.PI) / 180;
   const forward = normalize(sub(target, eye));
   const right = normalize(cross(forward, [0, 1, 0]));
@@ -96,7 +96,7 @@ export const buildFallbackScene = buildScene;
 
 export function LandscapeFallback() {
   return (
-    <svg className="hero-fallback" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <svg className="training-fallback" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <g fill="none" strokeLinecap="round" className="stroke-muted" strokeWidth={1.7} strokeDasharray="0 7">
         {scene.rows.map((row, index) => (
           <path key={index} d={row.d} opacity={row.opacity} />

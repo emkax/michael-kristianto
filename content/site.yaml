@@ -27,7 +27,7 @@ theme:
   # dark | light
   mode: dark
   # Any 6-digit hex colour. Used for links, focus rings, highlights and the 3D scene.
-  accent: "#5B8CFF"
+  accent: "#A17AFF"
 
 motion:
   # full   – every animation, including scroll-linked motion
@@ -37,22 +37,20 @@ motion:
   # Inertial scrolling for mouse wheels and trackpads (desktop only).
   smoothScroll: true
   # A soft ring that trails the mouse cursor and grows over links.
-  cursor: true
+  cursor: false
 
 three:
-  # Turns the interactive 3D landscape in the hero on or off.
+  # Turns the interactive 3D sculptures and loss landscape on or off.
   enabled: true
   # auto picks a point density from the device; high / low force one.
   quality: auto
   # Render a lighter scene on phones. Set to false to show the static fallback instead.
   mobile: true
-  # Lets the cursor push the landscape around.
+  # Enables dragging the sculptures and disturbing the loss landscape.
   interactive: true
   # Shows the small readout that follows one optimiser through the landscape.
   showReadout: true
-  # The point cloud behind the sections below the hero. It changes shape per
-  # section: embedding cloud, network, skill clusters, helix, descent path,
-  # orbits, and a single point at the contact section.
+  # Animate the changing point cloud, section sculptures and closing orbit.
   ambient: true
 
 # Bands of large moving type between sections. They react to scroll speed.
@@ -74,34 +72,18 @@ marquee:
 navigation:
   enabled: true
   # Hide the bar while scrolling down, bring it back when scrolling up.
-  hideOnScroll: true
-  contactLabel: "Get in touch"
+  hideOnScroll: false
+  contactLabel: "Let's talk"
 
 hero:
-  # Each entry is one line of the headline.
-  headline:
-    - "Engineering"
-    - "intelligent"
-    - "systems."
-  # A line under the headline. The last words cycle once through the list on
-  # load; visitors can click them to see the next one.
-  rotating:
-    prefix: "I train models on"
-    words:
-      - "Indonesian product reviews"
-      - "Jakarta traffic cameras"
-      - "public complaints on X"
-      - "biomass chemistry"
+  # Optional headline array overrides the name from profile.yaml.
   # Letters of the headline thicken near the cursor (desktop, full motion).
   interactiveHeadline: true
   showScrollIndicator: true
   actions:
-    - label: "See selected work"
+    - label: "View work"
       href: "#work"
       style: primary
-    - label: "Get in touch"
-      href: "#contact"
-      style: secondary
     - label: "GitHub"
       href: "https://github.com/emkax"
       style: secondary
@@ -109,18 +91,18 @@ hero:
 # Order here is the order on the page. Set enabled: false to hide a section,
 # nav: false to keep it on the page but out of the navigation bar.
 sections:
+  - id: work
+    enabled: true
+    nav: true
+    label: "Work"
+    title: "Selected work"
+    intro: "Explore the experiments, compare predictions and see how each model performed."
   - id: about
     enabled: true
     nav: true
     label: "About"
     title: "About"
     intro: "Computer Science at BINUS University, machine learning in practice, and a few things outside it."
-  - id: work
-    enabled: true
-    nav: true
-    label: "Work"
-    title: "Selected work"
-    intro: "Case studies from models I have trained, benchmarked and shipped. Open any of them for the method, the numbers and what I learned."
   - id: expertise
     enabled: true
     nav: true
@@ -135,13 +117,13 @@ sections:
     intro: "Where I build software today, what I own there, and where I study."
   - id: journey
     enabled: true
-    nav: true
+    nav: false
     label: "Journey"
     title: "Journey"
     intro: "From a first cloud course in 2024 to shipping AI systems, in the order it happened."
   - id: recognition
     enabled: true
-    nav: true
+    nav: false
     label: "Recognition"
     title: "Recognition"
     intro: "Competition results, certifications and training programmes."
@@ -160,8 +142,7 @@ projects:
 
 contact:
   headline:
-    - "Have a hard problem"
-    - "and a pile of data?"
+    - "Let’s talk."
   body: "I'm happy to talk about machine learning, data and backend work. Email is the fastest way to reach me."
   showCopyEmail: true
 

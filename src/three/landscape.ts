@@ -33,7 +33,7 @@ import {
 } from "./surface";
 
 /*
- * Hero scene: a loss landscape drawn as a field of points, with a few
+ * Training scene: a loss landscape drawn as a field of points, with a few
  * optimisers running momentum gradient descent across it. Iso-height bands
  * light up as contour lines. The cursor raises a hill that pushes the
  * optimisers away, so visitors can perturb the "training run".
@@ -648,7 +648,7 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
       baseY + pointerNdcSmooth.y * 0.25 + scroll * 3.2,
       baseZ - scroll * 2.6,
     );
-    lookTarget.set(narrow ? 0.5 : 1.5, narrow ? -4.2 : -1.7, narrow ? -0.6 : 0.3);
+    lookTarget.set(narrow ? 0.5 : 1.5, narrow ? -.65 : -.5, narrow ? -0.6 : 0.3);
     camera.lookAt(lookTarget);
   }
 

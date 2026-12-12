@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowDownRight, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDownRight, ChevronDown, ArrowRight, X } from "lucide-react";
+import { useState } from "react";
 import type { EvidenceRef, SkillCategoryView, SkillView } from "@/content/view";
 
 interface Props {
@@ -32,149 +32,109 @@ function EvidenceList({ refs, onPick }: { refs: EvidenceRef[]; onPick?: () => vo
   );
 }
 
-function usage(refs: EvidenceRef[]) {
-  const projects = refs.filter((ref) => ref.kind === "project").length;
-  const roles = refs.length - projects;
-  const parts = [];
-  if (projects) parts.push(`${projects} project${projects === 1 ? "" : "s"}`);
-  if (roles) parts.push(`${roles} role${roles === 1 ? "" : "s"}`);
-  return parts.join(", ");
-}
-
-/**
- * Skills as discipline cards rather than ratings. Each card says where the
- * discipline was applied; selecting a skill lists the exact projects and
- * roles on this page that use it. Filtering dims other disciplines instead
- * of removing them, so the layout never jumps.
- */
+/** One discipline at a time keeps the project links close to their skills. */
 export function SkillExplorer({ domains, categories }: Props) {
-  const [domain, setDomain] = useState<string>("all");
+  const [domain, setDomain] = useState("all");
+  const [current, setCurrent] = useState(categories[0].id);
   const [selected, setSelected] = useState<SkillView | null>(null);
+  const visible = categories.filter((category) => domain === "all" || category.domain === domain);
+  const active = visible.find((category) => category.id === current) ?? visible[0];
+  const evidence = selected ? selected.evidence : active.usedIn;
 
-  const linked = useMemo(
-    () => categories.reduce((sum, category) => sum + category.items.filter((item) => item.evidence.length > 0).length, 0),
-    [categories],
-  );
-  const total = categories.reduce((sum, category) => sum + category.items.length, 0);
-  const choose = (skill: SkillView) => setSelected((current) => (current?.key === skill.key ? null : skill));
+  function chooseCategory(id: string) {
+    setCurrent(id);
+    setSelected(null);
+  }
 
   return (
-    <div className="mt-14 md:mt-20">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        {domains.length > 1 && (
-          <div role="group" aria-label="Filter skills by discipline" className="flex flex-wrap gap-2">
-            {[{ id: "all", label: "All" }, ...domains].map((option) => (
-              <button
-                key={option.id}
-                type="button"
-                aria-pressed={domain === option.id}
-                onClick={() => setDomain(option.id)}
-                className="chip cursor-pointer transition-colors duration-300 hover:border-line-strong hover:text-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <p className="t-small text-muted">
-          {linked} of {total} skills link to work on this page. Select one to see where.
-        </p>
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-[var(--col-gap)] md:grid-cols-2 xl:grid-cols-3">
-        {categories.map((category, categoryIndex) => {
-          const dimmed = domain !== "all" && category.domain !== domain;
-          const picked = selected && category.items.some((item) => item.key === selected.key) ? selected : null;
-          return (
-            <section
-              key={category.id}
-              aria-labelledby={`skills-${category.id}`}
-              className={`skill-card surface flex flex-col p-6 md:p-7 ${category.primary ? "skill-card-primary" : ""}`}
-              data-dimmed={dimmed}
-              data-reveal="fade"
-              data-spotlight
-              data-cluster={categoryIndex}
-              data-cluster-size={category.items.length}
-              inert={dimmed}
+    <div className="skill-index">
+      {domains.length > 1 && (
+        <div role="group" aria-label="Filter skills by discipline" className="flex flex-wrap gap-2">
+          {[{ id: "all", label: "All" }, ...domains].map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={domain === option.id}
+              onClick={() => {
+                const first = categories.find((category) => option.id === "all" || category.domain === option.id);
+                if (!first) return;
+                setDomain(option.id);
+                chooseCategory(first.id);
+              }}
+              className="chip h-9 cursor-pointer hover:border-line-strong hover:text-fg aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
             >
-              <div className="flex items-baseline justify-between gap-4">
-                <h3 id={`skills-${category.id}`} className="text-lg font-[520] tracking-[-0.015em]">
-                  {category.title}
-                </h3>
-                {category.usedIn.length > 0 && <p className="t-data shrink-0 text-muted">{usage(category.usedIn)}</p>}
-              </div>
-              {category.description && <p className="t-small mt-2 text-muted">{category.description}</p>}
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
 
-              <ul
-                className={`mt-6 flex flex-wrap gap-x-[0.85em] gap-y-1 ${
-                  category.primary
-                    ? "text-[clamp(1.15rem,1.45vw,1.38rem)] leading-[1.4] tracking-[-0.018em] [font-variation-settings:'wdth'_104]"
-                    : "text-[clamp(1rem,1.15vw,1.1rem)] leading-[1.55] tracking-[-0.01em]"
-                }`}
-              >
-                {category.items.map((skill) => (
-                  <li key={skill.key}>
-                    <button
-                      type="button"
-                      className="skill"
-                      aria-pressed={selected?.key === skill.key}
-                      aria-controls={`skills-${category.id}-evidence`}
-                      data-evidence={skill.evidence.length > 0}
-                      onClick={() => choose(skill)}
-                    >
-                      {skill.name}
-                      {skill.evidence.length > 0 && (
-                        <sup className="t-data ml-0.5 align-super text-[0.55em] text-accent-text">
-                          {skill.evidence.length}
-                          <span className="sr-only"> linked {skill.evidence.length === 1 ? "item" : "items"}</span>
-                        </sup>
-                      )}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+      <div className="grid-12 mt-7 items-start gap-y-4">
+        <div className="rule-bottom col-span-5 hidden md:block" role="group" aria-label="Skill categories">
+          {categories.map((category, i) => (
+            <button
+              key={category.id}
+              className="category-choice rule-top"
+              type="button"
+              hidden={!visible.includes(category)}
+              aria-controls="skill-panel"
+              aria-pressed={category === active}
+              data-cluster={i}
+              data-cluster-size={category.items.length}
+              onClick={() => chooseCategory(category.id)}
+            >
+              <span className="t-data">{String(i + 1).padStart(2, "0")}</span>
+              {category.title}
+              <ArrowRight aria-hidden="true" className="ml-auto size-5 shrink-0" />
+            </button>
+          ))}
+        </div>
+        <label className="relative col-span-12 md:hidden">
+          <span className="sr-only">Skill category</span>
+          <select value={active.id} onChange={(event) => chooseCategory(event.target.value)}
+            className="w-full appearance-none truncate rounded-xl border border-line-strong bg-bg py-3 pr-10 pl-4 text-base">
+            {visible.map((category) => <option key={category.id} value={category.id}>{category.title}</option>)}
+          </select>
+          <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2" />
+        </label>
 
-              <div id={`skills-${category.id}-evidence`} className="mt-auto pt-6" aria-live="polite">
-                {picked ? (
-                  <div key={picked.key} className="evidence-swap">
-                    <div className="mb-2 flex items-center justify-between gap-4">
-                      <p className="t-small">
-                        <span className="text-muted">Where I used </span>
-                        {picked.name}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setSelected(null)}
-                        className="-mr-1.5 flex size-8 items-center justify-center rounded-full text-muted hover:text-fg"
-                        aria-label={`Close ${picked.name}`}
-                      >
-                        <X className="size-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                    {picked.evidence.length > 0 ? (
-                      <EvidenceList refs={picked.evidence} onPick={() => setSelected(null)} />
-                    ) : (
-                      <p className="t-small rule-top pt-3 text-muted">
-                        Not linked to a project on this site yet. It comes from coursework, competitions or day-to-day practice.
-                      </p>
+        <div id="skill-panel" className="surface col-span-12 p-6 md:col-span-7 md:p-8 lg:col-span-6 lg:col-start-7" data-spotlight>
+          <div className="evidence-swap" key={active.id}>
+            <h3 className="t-sub">{active.title}</h3>
+            {active.description && <p className="t-small mt-3 text-muted">{active.description}</p>}
+            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-lg leading-snug tracking-tight">
+              {active.items.map((skill) => (
+                <li key={skill.key}>
+                  <button type="button" className="skill py-1" aria-pressed={selected === skill} aria-controls="evidence"
+                    data-evidence={skill.evidence.length > 0}
+                    onClick={() => setSelected(selected === skill ? null : skill)}>
+                    {skill.name}
+                    {skill.evidence.length > 0 && (
+                      <sup className="t-data ml-1 align-super text-[.58em] text-accent-text">
+                        {skill.evidence.length}<span className="sr-only"> linked items</span>
+                      </sup>
                     )}
-                  </div>
-                ) : (
-                  category.usedIn.length > 0 && (
-                    <p className="t-small rule-top pt-3 text-muted">
-                      <span className="text-faint">Applied in </span>
-                      {category.usedIn
-                        .slice(0, 4)
-                        .map((ref) => ref.title)
-                        .join(", ")}
-                      {category.usedIn.length > 4 && ` and ${category.usedIn.length - 4} more`}
-                    </p>
-                  )
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div id="evidence" className="mt-8" aria-live="polite">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="t-small text-muted">{selected ? `Where I used ${selected.name}` : "Related work"}</p>
+                {selected && (
+                  <button type="button" onClick={() => setSelected(null)}
+                    className="flex size-8 cursor-pointer items-center justify-center text-muted hover:text-fg"
+                    aria-label="Show all related work">
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
                 )}
               </div>
-            </section>
-          );
-        })}
+              {evidence.length ? <EvidenceList refs={evidence} /> : (
+                <p className="t-small rule-top pt-3 text-muted">No linked projects or roles yet.</p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

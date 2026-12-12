@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { SoundToggle } from "./SoundToggle";
 import { getLenis } from "@/animations/SmoothScroll";
 import { BrandIcon } from "@/components/BrandIcon";
 import { Mark } from "@/components/Mark";
@@ -16,7 +18,7 @@ export interface HeaderProps {
 }
 
 export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }: HeaderProps) {
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<string | null>("top");
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -63,7 +65,7 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
 
   // Highlight the section that crosses the middle of the viewport.
   useEffect(() => {
-    const ids = [...nav.map((item) => item.id), "contact"];
+    const ids = Array.from(document.querySelectorAll("main > section[id]"), (el) => el.id);
     const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
     const visible = new Map<string, boolean>();
     const observer = new IntersectionObserver(
@@ -107,8 +109,14 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
         focusable[(next + focusable.length) % focusable.length].focus();
       }
     };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onLayout = () => {
+      if (desktop.matches) close(false);
+    };
+    desktop.addEventListener("change", onLayout);
     document.addEventListener("keydown", onKey);
     return () => {
+      desktop.removeEventListener("change", onLayout);
       root.style.overflow = previous;
       document.removeEventListener("keydown", onKey);
     };
@@ -122,17 +130,13 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
         data-scrolled={scrolled && !open}
         onFocusCapture={() => setHidden(false)}
       >
-        <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
-          <a href="#top" className="group flex items-center gap-2.5" aria-label={`${name}, back to top`}>
-            <Mark className="size-7 text-fg transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:-rotate-6" />
-            <span className="text-[1.0625rem] font-[560] tracking-[-0.02em] [font-variation-settings:'wdth'_112]">
-              {handle}
-            </span>
+        <div className="shell masthead">
+          <a href="#top" onClick={() => open && close(false)} className="brand" aria-label={`${name} (${handle}), back to top`}>
+            <Mark className="w-14 text-fg" />
           </a>
-
-          <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
-            <ul className="flex items-center gap-7 text-[0.9375rem]">
-              {nav.map((item) => (
+          <nav aria-label="Primary" className="hidden lg:block">
+            <ul className="flex items-center gap-10 text-[0.9375rem]">
+              {[{ id: "top", href: "#top", label: "Home" }, ...nav].map((item) => (
                 <li key={item.id}>
                   <a href={item.href} className="nav-link" aria-current={active === item.id ? "true" : undefined}>
                     {item.label}
@@ -140,17 +144,20 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
                 </li>
               ))}
             </ul>
+          </nav>
+          <div className="ml-auto flex items-center gap-4 lg:gap-6" inert={open}>
+            <SoundToggle />
             {contact && (
-              <a href={contact.href} className="btn btn-secondary h-10 px-4 text-sm">
+              <a href={contact.href} className="btn btn-secondary h-11 px-5 text-sm">
                 {contact.label}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             )}
-          </nav>
-
+          </div>
           <button
             ref={toggleRef}
             type="button"
-            className="relative z-[60] -mr-2 flex h-11 items-center px-2 text-[0.9375rem] md:hidden"
+            className="relative z-[60] -mr-2 flex h-11 items-center px-2 text-[0.9375rem] lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => (open ? close() : setOpen(true))}
@@ -164,7 +171,7 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
       <div
         id="mobile-menu"
         ref={menuRef}
-        className="mobile-menu fixed inset-0 z-40 flex flex-col bg-bg md:hidden"
+        className="mobile-menu fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg lg:hidden"
         data-open={open}
         role="dialog"
         aria-modal="true"
@@ -173,7 +180,7 @@ export function SiteHeader({ handle, name, nav, contact, hideOnScroll, social }:
       >
         <nav aria-label="Mobile" className="shell flex flex-1 flex-col justify-center pt-[var(--header-h)]">
           <ul className="flex flex-col gap-1">
-            {[...nav, ...(contact ? [{ id: "contact", label: contact.label, href: contact.href }] : [])].map((item, index) => (
+            {[{ id: "top", href: "#top", label: "Home" }, ...nav, ...(contact ? [{ id: "contact", label: contact.label, href: contact.href }] : [])].map((item, index) => (
               <li key={item.id} data-menu-item style={{ "--i": index } as React.CSSProperties}>
                 <a
                   href={item.href}
