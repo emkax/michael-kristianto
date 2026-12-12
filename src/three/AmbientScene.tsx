@@ -19,7 +19,9 @@ const OFFSETS: Record<FormationName, number> = {
 function supportsWebGL() {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    const context = canvas.getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(context);
   } catch {
     return false;
   }
@@ -50,9 +52,6 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
     const cleanups: (() => void)[] = [];
 
     const start = async () => {
-      const { createAmbient } = await import("./ambient");
-      if (disposed) return;
-
       // Sections in page order; a section without its own shape keeps the previous one.
       const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]")).filter((s) => s.id !== "top");
       const formations: FormationName[] = [];
@@ -71,11 +70,14 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       const low = quality === "low" || (quality === "auto" && (narrow || weak));
 
       try {
+        const { createAmbient } = await import("./ambient");
+        if (disposed) return;
         handle = createAmbient({
           container: host,
           formations,
           formationOptions: { clusterSizes },
           count: low ? 2200 : 4200,
+          maxDpr: low ? 1.1 : 1.5,
           animate: motion !== "off",
           additive: document.documentElement.dataset.theme !== "light",
           colors: {
@@ -90,6 +92,7 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       }
       const scene = handle;
 
+      let initialTarget = 0;
       sections.forEach((section, i) => {
         const trigger = ScrollTrigger.create({
           trigger: section,
@@ -99,8 +102,10 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
             if (self.isActive) scene.setTarget(indexFor[i]);
           },
         });
+        if (trigger.scroll() >= trigger.start) initialTarget = indexFor[i];
         cleanups.push(() => trigger.kill());
       });
+      scene.setTarget(initialTarget);
 
       // Hidden over the hero, fading in as it scrolls away.
       const hero = document.querySelector<HTMLElement>("[data-hero]");
@@ -120,8 +125,10 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       }
 
       const onPointer = (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
         scene.setPointer((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
       };
+      const onPointerLeave = () => scene.setPointer(0, 0);
       // Hovering a skill card lights up its cluster.
       let lastHighlight = -1;
       const onOver = (event: PointerEvent) => {
@@ -133,12 +140,17 @@ export function AmbientScene({ enabled, mobile, quality }: { enabled: boolean; m
       };
       const onVisibility = () => scene.setActive(document.visibilityState === "visible");
       const onResize = () => scene.resize();
-      window.addEventListener("pointermove", onPointer, { passive: true });
-      document.addEventListener("pointerover", onOver, { passive: true });
+      if (motion === "full" && window.matchMedia("(pointer: fine)").matches) {
+        window.addEventListener("pointermove", onPointer, { passive: true });
+        document.documentElement.addEventListener("pointerleave", onPointerLeave);
+        document.addEventListener("pointerover", onOver, { passive: true });
+      }
       document.addEventListener("visibilitychange", onVisibility);
+      onVisibility();
       window.addEventListener("resize", onResize);
       cleanups.push(() => {
         window.removeEventListener("pointermove", onPointer);
+        document.documentElement.removeEventListener("pointerleave", onPointerLeave);
         document.removeEventListener("pointerover", onOver);
         document.removeEventListener("visibilitychange", onVisibility);
         window.removeEventListener("resize", onResize);

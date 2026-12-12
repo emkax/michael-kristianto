@@ -23,7 +23,7 @@ export interface FormationOptions {
 
 export interface Formation {
   positions: Float32Array;
-  /** Cluster index per point (only meaningful for "clusters"), else -1. */
+  /** Cluster index for "cloud" and "clusters", or -1 for ungrouped points. */
   groups: Float32Array;
 }
 
@@ -51,42 +51,51 @@ type Writer = (i: number, x: number, y: number, z: number, group?: number) => vo
 
 const generators: Record<FormationName, (count: number, write: Writer, random: () => number, options: FormationOptions) => void> = {
   cloud(count, write, random) {
-    const centers = Array.from({ length: 7 }, () => onSphere(random, 2.5));
+    const centers: [number, number, number][] = [
+      [-2.3, 0.45, 0.8], [-1.1, -1.3, -0.4], [-0.5, 1.55, -0.75],
+      [0.35, 0.05, 1.35], [1.45, -1.2, 0.55], [1.7, 0.85, -1.05],
+    ];
     for (let i = 0; i < count; i++) {
-      if (random() < 0.18) {
-        const [x, y, z] = onSphere(random, 2.2 + random() * 1.4);
+      if (random() < 0.13) {
+        const [x, y, z] = onSphere(random, 2.1 + random() * 1.1);
         write(i, x, y, z);
         continue;
       }
-      const c = centers[Math.floor(random() * centers.length)];
-      const spread = 0.32;
-      write(i, c[0] + gaussian(random) * spread, c[1] + gaussian(random) * spread, c[2] + gaussian(random) * spread);
+      const cluster = i % centers.length;
+      const [x, y, z] = centers[cluster];
+      const spread = 0.18 + cluster % 3 * 0.07;
+      write(i, x + gaussian(random) * spread * 1.35, y + gaussian(random) * spread, z + gaussian(random) * spread, cluster);
     }
   },
 
   network(count, write, random) {
-    const sizes = [5, 8, 8, 8, 3];
+    const sizes = [6, 9, 10, 8, 4];
     const layers = sizes.map((size, l) =>
       Array.from({ length: size }, (_, n) => {
-        const x = (l / (sizes.length - 1) - 0.5) * 6.4;
-        const y = (size === 1 ? 0 : n / (size - 1) - 0.5) * (size > 4 ? 4.2 : 2.4);
-        return [x, y, (random() - 0.5) * 0.8] as [number, number, number];
+        const x = (l / (sizes.length - 1) - 0.5) * 6.2;
+        const angle = n / size * Math.PI * 2 + l * 0.43;
+        const radius = l === 0 ? 1.15 : l === sizes.length - 1 ? 0.73 : 1.65;
+        return [x, Math.cos(angle) * radius, Math.sin(angle) * radius * 0.73] as [number, number, number];
       }),
     );
-    for (let i = 0; i < count; i++) {
-      if (random() < 0.34) {
-        // A node: a tight knot of points.
-        const layer = layers[Math.floor(random() * layers.length)];
-        const node = layer[Math.floor(random() * layer.length)];
-        write(i, node[0] + gaussian(random) * 0.07, node[1] + gaussian(random) * 0.07, node[2] + gaussian(random) * 0.07);
-      } else {
-        // An edge between consecutive layers, drawn as a line of points.
-        const l = Math.floor(random() * (layers.length - 1));
-        const a = layers[l][Math.floor(random() * layers[l].length)];
-        const b = layers[l + 1][Math.floor(random() * layers[l + 1].length)];
-        const t = random();
-        write(i, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
-      }
+    const nodes = layers.flat();
+    const edges = layers.slice(0, -1).flatMap((layer, index) =>
+      layer.flatMap((a, node) => {
+        const next = layers[index + 1];
+        const b = Math.round(node / layer.length * next.length) % next.length;
+        return [[a, next[b]], [a, next[(b + 1) % next.length]], [a, next[(b + 3) % next.length]]];
+      }),
+    );
+    const nodeBudget = Math.floor(count * 0.29);
+    for (let i = 0; i < nodeBudget; i++) {
+      const [x, y, z] = nodes[i % nodes.length];
+      write(i, x + gaussian(random) * 0.043, y + gaussian(random) * 0.043, z + gaussian(random) * 0.043);
+    }
+    // Reuse the same sparsely connected edges so each route reads as a strand.
+    for (let i = nodeBudget; i < count; i++) {
+      const [a, b] = edges[(i - nodeBudget) % edges.length];
+      const t = random();
+      write(i, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
     }
   },
 

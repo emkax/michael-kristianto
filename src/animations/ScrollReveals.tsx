@@ -137,15 +137,25 @@ export function ScrollReveals() {
       });
     });
 
+    const mediaCleanups: (() => void)[] = [];
     pending<HTMLElement>('[data-reveal="media"]').forEach((frame) => {
-      gsap.from(frame, {
-        opacity: 0,
-        y: full ? 26 : 10,
-        duration: full ? 1.05 : 0.65,
-        ease: "expo.out",
-        clearProps: "opacity,transform",
-        scrollTrigger: { trigger: frame, start: "top 88%", once: true },
+      const reveal = gsap.timeline({
+        scrollTrigger: { trigger: frame, start: "top 91%", once: true },
+        defaults: { ease: "power3.out" },
       });
+      if (full) {
+        const inner = frame.querySelector(".case-media-inner");
+        reveal.fromTo(frame, { clipPath: "inset(42% 0% 42% 0%)" }, {
+          clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, clearProps: "clipPath",
+        });
+        if (inner) reveal.from(inner, { scale: 1.07, duration: 1.15, clearProps: "transform" }, 0);
+        // Keyboard navigation can arrive before the scroll reveal has played.
+        const finish = () => reveal.progress(1);
+        frame.addEventListener("focusin", finish, { once: true });
+        mediaCleanups.push(() => frame.removeEventListener("focusin", finish));
+      } else {
+        reveal.from(frame, { opacity: 0, duration: 0.65, clearProps: "opacity" });
+      }
     });
 
     if (!full) {
@@ -190,6 +200,7 @@ export function ScrollReveals() {
 
     return () => {
       disposed = true;
+      mediaCleanups.forEach((cleanup) => cleanup());
       splits.forEach((split) => split.revert());
       mm.revert();
     };

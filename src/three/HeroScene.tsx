@@ -20,7 +20,9 @@ type SceneState = "pending" | "ready" | "fallback";
 function supportsWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    const context = canvas.getContext("webgl2");
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return Boolean(context);
   } catch {
     return false;
   }
@@ -79,10 +81,9 @@ export function HeroScene({ enabled, quality, mobile, interactive, showReadout, 
     };
 
     const start = async () => {
-      const { createLandscape } = await import("./landscape");
-      if (disposed) return;
-
       try {
+        const { createLandscape } = await import("./landscape");
+        if (disposed) return;
         scene = createLandscape({
           container: host,
           quality: pickQuality(quality, narrow),
@@ -110,16 +111,35 @@ export function HeroScene({ enabled, quality, mobile, interactive, showReadout, 
 
       // Pause rendering when the hero is off screen or the tab is hidden.
       let onScreen = true;
-      const sync = () => handle.setActive(onScreen && document.visibilityState === "visible");
+      let contextLost = false;
+      const sync = () => handle.setActive(!contextLost && onScreen && document.visibilityState === "visible");
+      const canvas = host.querySelector("canvas");
+      const onContextLost = () => {
+        contextLost = true;
+        sync();
+        setState("fallback");
+      };
+      const onContextRestored = () => {
+        contextLost = false;
+        handle.resize();
+        sync();
+        setState("ready");
+      };
+      canvas?.addEventListener("webglcontextlost", onContextLost);
+      canvas?.addEventListener("webglcontextrestored", onContextRestored);
+
       const observer = new IntersectionObserver(([entry]) => {
         onScreen = entry.isIntersecting;
         sync();
       });
       observer.observe(section);
       document.addEventListener("visibilitychange", sync);
+      sync();
       cleanups.push(() => {
         observer.disconnect();
         document.removeEventListener("visibilitychange", sync);
+        canvas?.removeEventListener("webglcontextlost", onContextLost);
+        canvas?.removeEventListener("webglcontextrestored", onContextRestored);
       });
 
       const resizeObserver = new ResizeObserver(() => handle.resize());
@@ -134,6 +154,15 @@ export function HeroScene({ enabled, quality, mobile, interactive, showReadout, 
         section.removeEventListener("pointermove", onPointerMove);
         section.removeEventListener("pointerleave", onPointerLeave);
       });
+
+      if (interactive && motion === "full") {
+        const onClick = (event: MouseEvent) => {
+          if (event.detail === 0 || (event.target instanceof Element && event.target.closest("a,button"))) return;
+          handle.pulseAt(event.clientX, event.clientY);
+        };
+        section.addEventListener("click", onClick);
+        cleanups.push(() => section.removeEventListener("click", onClick));
+      }
 
       if (motion === "full") {
         const trigger = ScrollTrigger.create({

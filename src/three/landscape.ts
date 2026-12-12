@@ -5,6 +5,7 @@ import {
   Color,
   Group,
   Line,
+  LineSegments,
   NormalBlending,
   PerspectiveCamera,
   Plane,
@@ -71,6 +72,7 @@ export interface LandscapeHandle {
   intro: { value: number };
   setScroll(progress: number): void;
   setPointer(clientX: number, clientY: number): void;
+  pulseAt(clientX: number, clientY: number): void;
   clearPointer(): void;
   setActive(active: boolean): void;
   resize(): void;
@@ -78,41 +80,132 @@ export interface LandscapeHandle {
 }
 
 const QUALITY = {
-  high: { cols: 176, rows: 118, agents: 5, trail: 96, maxDpr: 1.75, size: 2.85 },
-  low: { cols: 110, rows: 74, agents: 3, trail: 72, maxDpr: 1.25, size: 3.1 },
+  high: { cols: 176, rows: 118, agents: 5, trail: 96, dust: 940, contours: 24, maxDpr: 1.75, size: 2.85 },
+  low: { cols: 110, rows: 74, agents: 3, trail: 72, dust: 340, contours: 14, maxDpr: 1.25, size: 3.1 },
 } as const;
 
-const POINT_VERTEX = /* glsl */ `
+const TERRAIN_GLSL = /* glsl */ `
 ${FIELD_GLSL}
 uniform float uIntro;
+uniform vec2 uPulseCenter;
+uniform float uPulseAge;
+uniform vec2 uExtent;
+
+float terrainRadius(vec2 p) {
+  return length(p / uExtent * vec2(0.85, 1.0));
+}
+
+vec3 terrain(vec2 p) {
+  float radius = terrainRadius(p);
+  // The intro grows the surface outward from the centre.
+  float reveal = 1.0 - smoothstep(uIntro * 1.5 - 0.3, uIntro * 1.5, radius);
+  // A crest traces the leading edge as the field unfolds. A tap sends
+  // another crest through the existing points, without adding geometry.
+  float front = 4.0 * reveal * (1.0 - reveal) * (1.0 - smoothstep(0.8, 1.0, uIntro));
+  float ring = 0.0;
+  if (uPulseAge < 2.2) {
+    float gap = abs(distance(p, uPulseCenter) - uPulseAge * 4.8);
+    ring = (1.0 - smoothstep(0.0, 0.55, gap)) * (1.0 - smoothstep(0.4, 2.2, uPulseAge));
+  }
+  float wave = max(front, ring);
+  return vec3(field(p) * reveal + wave * 0.22, reveal, wave);
+}
+`;
+
+const POINT_VERTEX = /* glsl */ `
+${TERRAIN_GLSL}
 uniform float uSize;
 uniform float uPixelRatio;
-uniform vec2 uExtent;
 varying float vHeight;
 varying float vAlpha;
 varying float vContour;
 
 void main() {
   vec2 p = position.xz;
-  vec2 n = p / uExtent;
-  float radius = length(n * vec2(0.85, 1.0));
-
-  // The intro grows the surface outward from the centre.
-  float reveal = 1.0 - smoothstep(uIntro * 1.5 - 0.3, uIntro * 1.5, radius);
-  float h = field(p) * reveal;
-
+  vec3 terrainSample = terrain(p);
+  float h = terrainSample.x;
+  float reveal = terrainSample.y;
+  float wave = terrainSample.z;
   vec4 mv = modelViewMatrix * vec4(p.x, h, p.y, 1.0);
   gl_Position = projectionMatrix * mv;
   float depth = -mv.z;
-  gl_PointSize = uSize * uPixelRatio * (9.0 / depth);
+  gl_PointSize = uSize * uPixelRatio * (9.0 / depth) * (1.0 + wave * 0.85);
 
-  float edge = 1.0 - smoothstep(0.7, 1.06, radius);
+  float edge = 1.0 - smoothstep(0.7, 1.06, terrainRadius(p));
   float fog = 1.0 - smoothstep(10.0, 19.0, depth);
   vAlpha = edge * fog * smoothstep(0.0, 0.25, reveal);
   vHeight = h;
 
   float band = fract(h * 3.0 + 0.5);
-  vContour = 1.0 - smoothstep(0.0, 0.16, min(band, 1.0 - band));
+  vContour = max(wave, 1.0 - smoothstep(0.0, 0.16, min(band, 1.0 - band)));
+}
+`;
+
+const MESH_VERTEX = /* glsl */ `
+${TERRAIN_GLSL}
+varying float vAlpha;
+
+void main() {
+  vec2 p = position.xz;
+  vec3 terrainSample = terrain(p);
+  vec4 mv = modelViewMatrix * vec4(p.x, terrainSample.x, p.y, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float edge = 1.0 - smoothstep(0.65, 1.0, terrainRadius(p));
+  float fog = 1.0 - smoothstep(9.0, 17.0, -mv.z);
+  vAlpha = edge * fog * terrainSample.y * (0.13 + 0.25 * terrainSample.z);
+}
+`;
+
+const MESH_FRAGMENT = /* glsl */ `
+uniform vec3 uLow;
+uniform float uOpacity;
+varying float vAlpha;
+
+void main() {
+  gl_FragColor = vec4(uLow, vAlpha * uOpacity);
+  #include <colorspace_fragment>
+}
+`;
+
+const DUST_VERTEX = /* glsl */ `
+${TERRAIN_GLSL}
+attribute float aPhase;
+uniform float uPixelRatio;
+uniform float uDriftTime;
+varying float vAlpha;
+varying float vLight;
+
+void main() {
+  float phase = aPhase * 6.283185;
+  vec2 p = position.xz + vec2(sin(uDriftTime * 0.23 + phase), cos(uDriftTime * 0.18 + phase)) * 0.35;
+  vec3 terrainSample = terrain(p);
+  float altitude = position.y * (0.88 + 0.12 * sin(phase + uDriftTime * 0.45));
+  vec4 mv = modelViewMatrix * vec4(p.x, terrainSample.x + altitude, p.y, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float depth = -mv.z;
+  float focus = 1.0 - smoothstep(1.5, 6.0, abs(depth - 9.0));
+  float nearFade = smoothstep(1.0, 4.5, depth);
+  float edge = 1.0 - smoothstep(0.48, 1.02, terrainRadius(p));
+  vLight = smoothstep(0.8, 1.0, aPhase);
+  gl_PointSize = uPixelRatio * (1.8 + 3.5 * vLight + (1.0 - focus) * 5.5) * (9.0 / max(3.0, depth));
+  vAlpha = nearFade * edge * terrainSample.y * (0.1 + focus * 0.52) *
+    (0.35 + aPhase * 0.65 + terrainSample.z * 0.65);
+}
+`;
+
+const DUST_FRAGMENT = /* glsl */ `
+uniform vec3 uLow;
+uniform vec3 uHead;
+uniform float uOpacity;
+varying float vAlpha;
+varying float vLight;
+
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float halo = 1.0 - smoothstep(0.0, 1.0, d);
+  float core = 1.0 - smoothstep(0.0, 0.44, d);
+  gl_FragColor = vec4(mix(uLow, uHead, core * vLight * 0.75), (halo * 0.52 + core * 0.48) * vAlpha * uOpacity);
+  #include <colorspace_fragment>
 }
 `;
 
@@ -241,8 +334,7 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
     premultipliedAlpha: true,
   });
   renderer.setClearColor(0x000000, 0);
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, config.maxDpr);
-  renderer.setPixelRatio(pixelRatio);
+  let resolutionScale = 1;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(34, 1, 0.1, 60);
@@ -275,8 +367,10 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
     uWells: { value: field.wells },
     uPointer: { value: new Vector3() },
     uIntro: intro,
+    uPulseCenter: { value: new Vector2() },
+    uPulseAge: { value: 2.2 },
     uSize: { value: config.size },
-    uPixelRatio: { value: pixelRatio },
+    uPixelRatio: { value: 1 },
     uExtent: { value: new Vector2(EXTENT_X, EXTENT_Z) },
     uLow: { value: low },
     uHigh: { value: high },
@@ -295,6 +389,56 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
   const surface = new Points(surfaceGeometry, surfaceMaterial);
   surface.frustumCulled = false;
   world.add(surface);
+
+  // Sparse cross-sections and floating particles share the terrain's GPU
+  // displacement, so the layers respond together to the pointer and ripples.
+  const meshPositions: number[] = [];
+  const segments = 72;
+  for (let row = 0; row < config.contours; row++) {
+    const z = (row / (config.contours - 1) * 2 - 1) * EXTENT_Z;
+    for (let col = 0; col < segments; col++) {
+      const x = (col / segments * 2 - 1) * EXTENT_X;
+      meshPositions.push(x, 0, z, x + 2 * EXTENT_X / segments, 0, z);
+    }
+  }
+  const meshGeometry = new BufferGeometry();
+  meshGeometry.setAttribute("position", new BufferAttribute(new Float32Array(meshPositions), 3));
+  const meshMaterial = new ShaderMaterial({
+    uniforms: surfaceUniforms,
+    vertexShader: MESH_VERTEX,
+    fragmentShader: MESH_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    blending,
+  });
+  const terrainLines = new LineSegments(meshGeometry, meshMaterial);
+  terrainLines.frustumCulled = false;
+  world.add(terrainLines);
+
+  const dustPositions = new Float32Array(config.dust * 3);
+  const dustPhases = new Float32Array(config.dust);
+  const dustSeed = { value: 2719 };
+  for (let i = 0; i < config.dust; i++) {
+    dustPositions[i * 3] = (random(dustSeed) * 2 - 1) * EXTENT_X;
+    dustPositions[i * 3 + 1] = 0.18 + random(dustSeed) ** 2.4 * 3.9;
+    dustPositions[i * 3 + 2] = (random(dustSeed) * 2 - 1) * EXTENT_Z;
+    dustPhases[i] = random(dustSeed);
+  }
+  const dustGeometry = new BufferGeometry();
+  dustGeometry.setAttribute("position", new BufferAttribute(dustPositions, 3));
+  dustGeometry.setAttribute("aPhase", new BufferAttribute(dustPhases, 1));
+  const driftTime = { value: 0 };
+  const dustMaterial = new ShaderMaterial({
+    uniforms: { ...surfaceUniforms, uDriftTime: driftTime },
+    vertexShader: DUST_VERTEX,
+    fragmentShader: DUST_FRAGMENT,
+    transparent: true,
+    depthWrite: false,
+    blending,
+  });
+  const dust = new Points(dustGeometry, dustMaterial);
+  dust.frustumCulled = false;
+  world.add(dust);
 
   // ── Optimisers ────────────────────────────────────────────────────────────
   const trailMaterial = new ShaderMaterial({
@@ -474,6 +618,10 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
     canvasRect = { left: rect.left, top: rect.top, width, height };
     rectDirty = false;
     narrow = width < 768;
+    const maxDprByArea = Math.sqrt(3_000_000 / (width * height));
+    const dpr = Math.min(window.devicePixelRatio || 1, config.maxDpr, maxDprByArea) * resolutionScale;
+    if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+    surfaceUniforms.uPixelRatio.value = dpr;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.fov = narrow ? 48 : 34;
@@ -504,23 +652,40 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
     camera.lookAt(lookTarget);
   }
 
-  function setPointer(clientX: number, clientY: number) {
-    if (!interactive) return;
+  const pickNdc = new Vector2();
+
+  function pickGround(clientX: number, clientY: number) {
     if (rectDirty) {
       const r = canvas.getBoundingClientRect();
       canvasRect = { left: r.left, top: r.top, width: Math.max(1, r.width), height: Math.max(1, r.height) };
       rectDirty = false;
     }
-    pointerNdc.set(
+    pickNdc.set(
       ((clientX - canvasRect.left) / canvasRect.width) * 2 - 1,
       -(((clientY - canvasRect.top) / canvasRect.height) * 2 - 1),
     );
-    raycaster.setFromCamera(pointerNdc, camera);
+    raycaster.setFromCamera(pickNdc, camera);
     if (raycaster.ray.intersectPlane(groundPlane, hit)) {
       world.worldToLocal(hit);
+      return true;
+    }
+    return false;
+  }
+
+  function setPointer(clientX: number, clientY: number) {
+    if (!interactive) return;
+    const onGround = pickGround(clientX, clientY);
+    pointerNdc.copy(pickNdc);
+    if (onGround) {
       pointerTarget.set(hit.x, hit.z, 0);
       lastPointerMove = performance.now();
     }
+  }
+
+  function pulseAt(clientX: number, clientY: number) {
+    if (!pickGround(clientX, clientY)) return;
+    surfaceUniforms.uPulseCenter.value.set(hit.x, hit.z);
+    surfaceUniforms.uPulseAge.value = 0;
   }
 
   function clearPointer() {
@@ -584,17 +749,23 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
     const dt = Math.min(0.1, (now - lastTime) / 1000 || STEP);
     lastTime = now;
 
-    // Drop the pixel ratio once if the device cannot keep up.
-    if (dt > 0.034) slowFrames++;
-    if (frame === 120 && slowFrames > 50 && pixelRatio > 1) {
-      pixelRatio = 1;
-      renderer.setPixelRatio(1);
-      surfaceUniforms.uPixelRatio.value = 1;
-      layout();
+    // Sample after initial shader compilation and lower the backing resolution
+    // only if frame times stay high over most of the sample.
+    if (frame >= 12 && resolutionScale === 1) {
+      if (dt > 0.031) slowFrames++;
+      if (frame % 72 === 0) {
+        if (slowFrames > 42) {
+          resolutionScale = 0.78;
+          layout();
+        }
+        slowFrames = 0;
+      }
     }
     frame++;
 
     elapsed += dt;
+    driftTime.value += dt;
+    surfaceUniforms.uPulseAge.value = Math.min(2.2, surfaceUniforms.uPulseAge.value + dt);
     updateWells(field, elapsed);
     updatePointer(dt);
 
@@ -641,6 +812,7 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
       if (!animate) renderStill();
     },
     setPointer,
+    pulseAt,
     clearPointer,
     setActive,
     resize() {
@@ -652,6 +824,10 @@ export function createLandscape(options: LandscapeOptions): LandscapeHandle {
       window.removeEventListener("scroll", markRectDirty);
       surfaceGeometry.dispose();
       surfaceMaterial.dispose();
+      meshGeometry.dispose();
+      meshMaterial.dispose();
+      dustGeometry.dispose();
+      dustMaterial.dispose();
       headGeometry.dispose();
       headMaterial.dispose();
       trailMaterial.dispose();
